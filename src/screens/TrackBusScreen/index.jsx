@@ -11,17 +11,14 @@ import {
   UserIcon,
 } from 'phosphor-react-native';
 import { getChildRoute } from '../../api/childrenApi';
-import { getRoadPath } from '../../api/directionsApi';
 import { connectBusTracking } from '../../api/trackingApi';
 import AppMapView from '../../components/AppMapView';
 import AppText from '../../components/AppText';
 import BackButton from '../../components/BackButton';
 import EmptyState from '../../components/EmptyState';
-import { TRACKING_DEMO } from '../../config';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatClock } from '../../utils/date';
 import { getErrorMessage } from '../../utils/errors';
-import { startRouteDemo } from '../../utils/routeDemo';
 import { colors, fonts, shadows } from '../../theme';
 import LiveBus from './LiveBus';
 
@@ -55,13 +52,34 @@ function StopFlag() {
 
 const isPlaced = (point) => point[0] !== 0 || point[1] !== 0;
 
-function stopFeature(kind, point, passed) {
+function stopFeature(kind, point) {
   return {
     type: 'Feature',
-    properties: { kind, passed },
+    properties: { kind },
     geometry: { type: 'Point', coordinates: point },
   };
 }
+
+const stopStyle = {
+  circleRadius: ['case', ['==', ['get', 'kind'], 'child'], 9, 7],
+  circleColor: [
+    'case',
+    ['==', ['get', 'kind'], 'start'],
+    colors.mapStopStart,
+    ['==', ['get', 'kind'], 'destination'],
+    colors.mapStopDestination,
+    ['==', ['get', 'kind'], 'child'],
+    colors.primaryNavy,
+    colors.surfaceWhite,
+  ],
+  circleStrokeWidth: 2.5,
+  circleStrokeColor: [
+    'case',
+    ['==', ['get', 'kind'], 'stop'],
+    colors.primaryNavy,
+    colors.surfaceWhite,
+  ],
+};
 
 function fitToPoints(camera, points) {
   if (!camera || points.length === 0) return;
@@ -150,12 +168,10 @@ export default function TrackBus({ navigation, route: navRoute }) {
   const liveFixRef = useRef(null);
 
   const [route, setRoute] = useState(null);
-  const [roadPath, setRoadPath] = useState([]);
   const [routeError, setRouteError] = useState('');
   const [liveFix, setLiveFix] = useState(null);
   const [boarding, setBoarding] = useState(null);
   const [status, setStatus] = useState(child.busId ? 'connecting' : 'noBus');
-  const [passedStops, setPassedStops] = useState(0);
   const [now, setNow] = useState(() => Date.now());
 
   liveFixRef.current = liveFix;
@@ -172,12 +188,7 @@ export default function TrackBus({ navigation, route: navRoute }) {
           ...loaded.stops.map((s) => [s.longitude, s.latitude]),
           loaded.end,
         ].filter(isPlaced);
-        setRoadPath(waypoints);
         if (!liveFixRef.current) fitToPoints(cameraRef.current, waypoints);
-        const path = await getRoadPath(waypoints);
-        if (!active || path.length < 2) return;
-        setRoadPath(path);
-        if (!liveFixRef.current) fitToPoints(cameraRef.current, path);
       } catch (e) {
         if (active) setRouteError(getErrorMessage(e));
       }
@@ -189,18 +200,7 @@ export default function TrackBus({ navigation, route: navRoute }) {
   }, [child.id]);
 
   useEffect(() => {
-    if (!TRACKING_DEMO || roadPath.length < 2) return undefined;
-    setStatus('live');
-    const stop = route?.stops?.find((item) => item.id === child.stopId);
-    const stopPoint =
-      stop && isPlaced([stop.longitude, stop.latitude])
-        ? [stop.longitude, stop.latitude]
-        : null;
-    return startRouteDemo(roadPath, stopPoint, setLiveFix);
-  }, [roadPath, route, child.stopId]);
-
-  useEffect(() => {
-    if (TRACKING_DEMO || !child.busId) return undefined;
+    if (!child.busId) return undefined;
     return connectBusTracking(child.busId, {
       onLocation: setLiveFix,
       onStatus: setStatus,
@@ -218,22 +218,18 @@ export default function TrackBus({ navigation, route: navRoute }) {
     if (!route) return null;
     const features = [];
     if (isPlaced(route.start))
-      features.push(stopFeature('start', route.start, false));
-    route.stops.forEach((stop, index) => {
+      features.push(stopFeature('start', route.start));
+    route.stops.forEach((stop) => {
       const point = [stop.longitude, stop.latitude];
       if (isPlaced(point))
         features.push(
-          stopFeature(
-            stop.id === child.stopId ? 'child' : 'stop',
-            point,
-            index < passedStops
-          )
+          stopFeature(stop.id === child.stopId ? 'child' : 'stop', point)
         );
     });
     if (isPlaced(route.end))
-      features.push(stopFeature('destination', route.end, false));
+      features.push(stopFeature('destination', route.end));
     return features.length ? { type: 'FeatureCollection', features } : null;
-  }, [route, child.stopId, passedStops]);
+  }, [route, child.stopId]);
 
   const stopIndex = route
     ? route.stops.findIndex((stop) => stop.id === child.stopId)
@@ -326,15 +322,17 @@ export default function TrackBus({ navigation, route: navRoute }) {
                   zoomLevel: 14.5,
                 }}
               />
+              {stopsShape ? (
+                <Mapbox.ShapeSource id="stops" shape={stopsShape}>
+                  <Mapbox.CircleLayer id="stopDots" style={stopStyle} />
+                </Mapbox.ShapeSource>
+              ) : null}
               {liveFix ? (
                 <LiveBus
-                  roadPath={roadPath}
-                  stops={route?.stops || []}
                   stopsShape={stopsShape}
                   fix={liveFix}
                   cameraRef={cameraRef}
                   initial={initial}
-                  onPassedStops={setPassedStops}
                 />
               ) : null}
               {stopPoint && isPlaced(stopPoint) ? (
