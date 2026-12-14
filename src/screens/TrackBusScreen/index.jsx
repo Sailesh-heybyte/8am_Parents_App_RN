@@ -16,11 +16,9 @@ import AppMapView from '../../components/AppMapView';
 import AppText from '../../components/AppText';
 import BackButton from '../../components/BackButton';
 import EmptyState from '../../components/EmptyState';
-import { TRACKING_DEMO } from '../../config';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatClock } from '../../utils/date';
 import { getErrorMessage } from '../../utils/errors';
-import { startRouteDemo } from '../../utils/routeDemo';
 import { colors, fonts, shadows } from '../../theme';
 import LiveBus from './LiveBus';
 
@@ -54,10 +52,10 @@ function StopFlag() {
 
 const isPlaced = (point) => point[0] !== 0 || point[1] !== 0;
 
-function stopFeature(kind, point, passed) {
+function stopFeature(kind, point) {
   return {
     type: 'Feature',
-    properties: { kind, passed },
+    properties: { kind },
     geometry: { type: 'Point', coordinates: point },
   };
 }
@@ -66,8 +64,6 @@ const stopStyle = {
   circleRadius: ['case', ['==', ['get', 'kind'], 'child'], 9, 7],
   circleColor: [
     'case',
-    ['get', 'passed'],
-    colors.mapRoutePassed,
     ['==', ['get', 'kind'], 'start'],
     colors.mapStopStart,
     ['==', ['get', 'kind'], 'destination'],
@@ -79,7 +75,7 @@ const stopStyle = {
   circleStrokeWidth: 2.5,
   circleStrokeColor: [
     'case',
-    ['all', ['==', ['get', 'kind'], 'stop'], ['!', ['get', 'passed']]],
+    ['==', ['get', 'kind'], 'stop'],
     colors.primaryNavy,
     colors.surfaceWhite,
   ],
@@ -176,7 +172,6 @@ export default function TrackBus({ navigation, route: navRoute }) {
   const [liveFix, setLiveFix] = useState(null);
   const [boarding, setBoarding] = useState(null);
   const [status, setStatus] = useState(child.busId ? 'connecting' : 'noBus');
-  const [passedStops, setPassedStops] = useState(0);
   const [now, setNow] = useState(() => Date.now());
 
   liveFixRef.current = liveFix;
@@ -205,24 +200,7 @@ export default function TrackBus({ navigation, route: navRoute }) {
   }, [child.id]);
 
   useEffect(() => {
-    if (!TRACKING_DEMO || !route) return undefined;
-    const waypoints = [
-      route.start,
-      ...route.stops.map((stop) => [stop.longitude, stop.latitude]),
-      route.end,
-    ].filter(isPlaced);
-    if (waypoints.length < 2) return undefined;
-    setStatus('live');
-    const stop = route.stops.find((item) => item.id === child.stopId);
-    const stopPoint =
-      stop && isPlaced([stop.longitude, stop.latitude])
-        ? [stop.longitude, stop.latitude]
-        : null;
-    return startRouteDemo(waypoints, stopPoint, setLiveFix);
-  }, [route, child.stopId]);
-
-  useEffect(() => {
-    if (TRACKING_DEMO || !child.busId) return undefined;
+    if (!child.busId) return undefined;
     return connectBusTracking(child.busId, {
       onLocation: setLiveFix,
       onStatus: setStatus,
@@ -240,22 +218,18 @@ export default function TrackBus({ navigation, route: navRoute }) {
     if (!route) return null;
     const features = [];
     if (isPlaced(route.start))
-      features.push(stopFeature('start', route.start, false));
-    route.stops.forEach((stop, index) => {
+      features.push(stopFeature('start', route.start));
+    route.stops.forEach((stop) => {
       const point = [stop.longitude, stop.latitude];
       if (isPlaced(point))
         features.push(
-          stopFeature(
-            stop.id === child.stopId ? 'child' : 'stop',
-            point,
-            index < passedStops
-          )
+          stopFeature(stop.id === child.stopId ? 'child' : 'stop', point)
         );
     });
     if (isPlaced(route.end))
-      features.push(stopFeature('destination', route.end, false));
+      features.push(stopFeature('destination', route.end));
     return features.length ? { type: 'FeatureCollection', features } : null;
-  }, [route, child.stopId, passedStops]);
+  }, [route, child.stopId]);
 
   const stopIndex = route
     ? route.stops.findIndex((stop) => stop.id === child.stopId)
@@ -359,7 +333,6 @@ export default function TrackBus({ navigation, route: navRoute }) {
                   fix={liveFix}
                   cameraRef={cameraRef}
                   initial={initial}
-                  onPassedStops={setPassedStops}
                 />
               ) : null}
               {stopPoint && isPlaced(stopPoint) ? (

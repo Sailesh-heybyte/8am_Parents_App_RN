@@ -173,7 +173,6 @@ export const colors = {
   noticeBg: palette.navy[50],
 
   mapRoute: palette.sky[600],
-  mapRoutePassed: palette.slate[500],
   mapStopStart: palette.emerald[500],
   mapStopDestination: palette.rose[600],
 
