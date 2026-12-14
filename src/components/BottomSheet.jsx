@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, shadows } from '../styles';
+import { colors, shadows } from '../theme';
 
 export default function BottomSheet({ visible, onClose, children }) {
   const insets = useSafeAreaInsets();

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from './AppText';
 import { useLanguage } from '../context/LanguageContext';
-import { colors, fonts } from '../styles';
+import { colors, fonts } from '../theme';
 
 export default function ErrorState({ title, message, onRetry, buttonColor = colors.primaryNavy }) {
   const { t } = useLanguage();

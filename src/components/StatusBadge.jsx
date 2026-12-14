@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import AppText from './AppText';
-import { colors, radius } from '../styles';
+import { colors, radius } from '../theme';
 
 const TONES = {
   success: { fg: colors.liveGreenText, bg: colors.liveGreenBg },

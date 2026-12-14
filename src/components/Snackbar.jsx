@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from './AppText';
-import { colors, radius } from '../styles';
+import { colors, radius } from '../theme';
 
 const BACKGROUNDS = {
   info: colors.primaryNavy,

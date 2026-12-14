@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import AppText from './AppText';
-import { colors, radius } from '../styles';
+import { colors, radius } from '../theme';
 
 export default function AppButton({ title, onPress, loading = false, disabled = false, icon, style }) {
   const isDisabled = disabled || loading;

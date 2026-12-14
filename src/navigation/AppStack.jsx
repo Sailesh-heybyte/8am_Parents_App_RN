@@ -1,14 +1,14 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/Home';
-import ChildDetailsScreen from '../screens/ChildDetails';
-import TripHistoryScreen from '../screens/TripHistory';
-import TripDetailScreen from '../screens/TripDetail';
-import AnnouncementsScreen from '../screens/Announcements';
-import ComplaintsScreen from '../screens/Complaints';
-import AlertSettingsScreen from '../screens/AlertSettings';
-import TrackBus from '../screens/TrackBus';
-import HomeLocation from '../screens/HomeLocation';
+import HomeScreen from '../screens/HomeScreen';
+import ChildDetailsScreen from '../screens/ChildDetailsScreen';
+import TripHistoryScreen from '../screens/TripHistoryScreen';
+import TripDetailScreen from '../screens/TripDetailScreen';
+import AnnouncementsScreen from '../screens/AnnouncementsScreen';
+import ComplaintsScreen from '../screens/ComplaintsScreen';
+import AlertSettingsScreen from '../screens/AlertSettingsScreen';
+import TrackBus from '../screens/TrackBusScreen';
+import HomeLocation from '../screens/HomeLocationScreen';
 
 const Stack = createNativeStackNavigator();
 

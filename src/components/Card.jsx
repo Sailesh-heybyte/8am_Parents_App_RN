@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, shadows } from '../styles';
+import { colors, radius, shadows } from '../theme';
 
 export default function Card({ children, onPress, style, ...rest }) {
   if (onPress) {

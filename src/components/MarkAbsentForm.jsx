@@ -8,7 +8,7 @@ import IconTile from './IconTile';
 import { useLanguage } from '../context/LanguageContext';
 import useTextScale from '../hooks/useTextScale';
 import { addDays, formatDate, isAfterToday, isSameDay, parseDate, toApiDate } from '../utils/date';
-import { colors, fonts, radius } from '../styles';
+import { colors, fonts, radius } from '../theme';
 
 const OPTIONS = [
   { value: 'BOTH', titleKey: 'fullDay', subtitle: 'Pickup & Drop', icon: 'all-inclusive' },

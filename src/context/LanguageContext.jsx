@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import en from '../i18n/en';
 import hi from '../i18n/hi';
 import te from '../i18n/te';
-import { getLanguage, saveLanguage } from '../utils/storage';
+import { getLanguage, saveLanguage } from '../native/storage';
 
 const STRINGS = { en, hi, te };
 

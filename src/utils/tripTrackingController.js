@@ -1,9 +1,11 @@
-// Port of the Flutter app's lib/ui/controllers/tracking/trip_tracking_controller.dart
-// (same tuning constants, same rules). No React code.
+// Port of the Flutter app's lib/ui/controllers/tracking/trip_tracking_controller.dart.
+// No React code.
 //
 // One animated value, `progress` (metres along the route), drives the bus
-// marker, the done/ahead split and the camera. Each fix is snapped to the
-// route inside a forward window and becomes the next animation target.
+// marker, the done/ahead split and the camera. Each fix is snapped onto the
+// route and becomes the next animation target. The marker stays on the line:
+// a fix past the forward window, or far from the road, snaps to the nearest
+// point ahead instead of jumping to the raw GPS coordinate.
 // Call tick() once per frame while isAnimating() is true; subscribe() is
 // notified whenever the rendered frame changes.
 
@@ -12,7 +14,6 @@ import { bearingBetween, metresBetween } from './routeGeometry';
 export const TripStatus = {
   waitingForFix: 'waitingForFix',
   live: 'live',
-  offRoute: 'offRoute',
   completed: 'completed',
 };
 
@@ -33,7 +34,7 @@ function headingDelta(from, to) {
   return d > 180 ? d - 360 : d;
 }
 
-export function createTripTracking(route, stops = [], { offRouteMetres = 100, offRouteFixes = 3, onOffRoute } = {}) {
+export function createTripTracking(route, stops = [], { offRouteMetres = 100 } = {}) {
   const now = () => (global.performance?.now ? global.performance.now() : Date.now());
   const listeners = new Set();
 
@@ -49,7 +50,6 @@ export function createTripTracking(route, stops = [], { offRouteMetres = 100, of
   let targetHeading = 0;
   let lastTick = null;
   let raw = null;
-  let offCount = 0;
   let snapNext = false;
   let lastFixTimestamp = null;
   let lastFixAt = null;
@@ -73,7 +73,7 @@ export function createTripTracking(route, stops = [], { offRouteMetres = 100, of
   })();
 
   const notify = () => listeners.forEach(l => l());
-  const followsRoute = () => route.isUsable && status !== TripStatus.offRoute;
+  const followsRoute = () => route.isUsable;
   const setStatus = s => { if (status !== TripStatus.completed && status !== s) { status = s; } };
 
   function afterProgressChanged() {
@@ -91,8 +91,8 @@ export function createTripTracking(route, stops = [], { offRouteMetres = 100, of
     get stopDistances() { return stopDistances; },
     get hasFix() { return lastFixAt != null; },
     get position() {
-      if (lastFixAt == null) return null;
-      return followsRoute() ? route.pointAt(progress) : raw;
+      if (lastFixAt == null || !followsRoute()) return null;
+      return route.pointAt(progress);
     },
     // 0..1 for the done/ahead split.
     get fraction() { return lastFixAt != null && route.length > 0 ? clamp(progress / route.length, 0, 1) : 0; },
@@ -144,29 +144,30 @@ export function createTripTracking(route, stops = [], { offRouteMetres = 100, of
       const first = sinceSnap == null;
       const snap = first || snapNext || sinceSnap >= SNAP_AFTER_GAP_MS;
       const dtSnap = first ? 0 : sinceSnap / 1000;
-      const proj = route.project(point, {
+      const expected = first ? null : target + 0.5 * (speed ?? 0) * dtSnap;
+      const wide = first || snapNext;
+      // Biased low: a wrong jump ahead can never be undone.
+      let proj = route.project(point, {
         from: first ? null : target,
-        ahead: snapNext ? Infinity : Math.max(500, MAX_BUS_SPEED * dtSnap),
+        ahead: wide ? Infinity : Math.max(500, MAX_BUS_SPEED * dtSnap),
         behind: BEHIND_M,
-        // Biased low: a wrong jump ahead can never be undone.
-        expected: first ? null : target + 0.5 * (speed ?? 0) * dtSnap,
+        expected,
       });
 
-      if (proj == null || proj.offset > offRouteMetres) {
-        offCount++;
-        if (offCount >= offRouteFixes) {
-          if (status !== TripStatus.offRoute) {
-            setStatus(TripStatus.offRoute);
-            onOffRoute?.();
-          }
-          if (previousRaw && metresBetween(previousRaw, point) > 5) targetHeading = bearingBetween(previousRaw, point);
-          notify();
-        }
-        // A lone outlier is ignored; the bus keeps animating to its target.
-        return true;
+      // The turn is just past the window, or the GPS sits far from the road.
+      // Take the nearest point still ahead so the marker stays on the line.
+      if (!wide && (!proj || proj.offset > offRouteMetres)) {
+        const wider = route.project(point, {
+          from: target,
+          ahead: Infinity,
+          behind: BEHIND_M,
+          expected,
+        });
+        if (wider && (!proj || wider.offset < proj.offset)) proj = wider;
       }
 
-      offCount = 0;
+      if (!proj) return true;
+
       snapNext = false;
       lastSnappedAt = t;
       setStatus(TripStatus.live);

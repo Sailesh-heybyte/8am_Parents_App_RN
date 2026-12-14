@@ -3,7 +3,7 @@ import { Animated, StyleSheet, TextInput, View } from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from './AppText';
 import useTextScale from '../hooks/useTextScale';
-import { colors, fonts, radius } from '../styles';
+import { colors, fonts, radius } from '../theme';
 
 export default function AppTextInput({
   label,

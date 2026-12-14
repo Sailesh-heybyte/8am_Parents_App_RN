@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import AppText from './AppText';
 import AppButton from './AppButton';
-import { colors, fonts, radius } from '../styles';
+import { colors, fonts, radius } from '../theme';
 
 export default function ConfirmDialog({
   visible,

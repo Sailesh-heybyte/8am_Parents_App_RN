@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { unregisterDevice } from '../api/devices';
+import { unregisterDevice } from '../api/devicesApi';
 import { setOnSessionExpired } from '../api/client';
-import { getDeviceId } from '../utils/deviceId';
-import { clearParentName } from '../utils/storage';
-import { clearTokens, getTokens, saveTokens } from '../utils/tokenStorage';
+import { getDeviceId } from '../native/deviceId';
+import { clearParentName } from '../native/storage';
+import { clearTokens, getTokens, saveTokens } from '../native/tokenStorage';
 
 const AuthContext = createContext(null);
 

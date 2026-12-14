@@ -99,6 +99,7 @@ export default {
   currentLocationFailed: "आपका मौजूदा स्थान नहीं मिल सका। पिन रखने के लिए मैप को खिसकाएँ।",
   trackingNoBusTitle: "अभी कोई बस असाइन नहीं है",
   trackingNoBusDesc: "{childName} को अभी तक कोई स्कूल बस असाइन नहीं की गई है। बस और स्टॉप असाइन करवाने के लिए कृपया स्कूल से संपर्क करें।",
+  trackingNoActiveTripTitle: "कोई सक्रिय ट्रिप नहीं मिली",
   trackingNotRunningTitle: "बस अभी ट्रिप पर नहीं है",
   trackingNotRunningDesc: "{childName} की बस अभी ट्रिप पर नहीं है। बस के ट्रिप शुरू करते ही लाइव ट्रैकिंग शुरू हो जाएगी।",
   trackingConnecting: "कनेक्ट हो रहा है…",
@@ -116,4 +117,10 @@ export default {
   trackingNoAccessDesc: "आपका अकाउंट {childName} की बस से जुड़ा नहीं है। कृपया स्कूल से संपर्क करें।",
   trackingFailedTitle: "ट्रैकिंग लोड नहीं हो सकी",
   tryAgain: "फिर से कोशिश करें",
+  enableBusNotifications: "बस आगमन सूचनाएँ चालू करें",
+  enableBusNotificationsDesc: "बस आपके स्टॉप के पास आने पर तुरंत अपडेट पाएँ।",
+  enable: "चालू करें",
+  notNow: "अभी नहीं",
+  notificationsEnabled: "सूचनाएँ सफलतापूर्वक चालू हो गईं!",
+  notificationsSettingsHint: "सूचनाएँ चालू नहीं हो सकीं। फ़ोन सेटिंग्स में इस ऐप के लिए सूचनाएँ अनुमति दें और फिर कोशिश करें।",
 };

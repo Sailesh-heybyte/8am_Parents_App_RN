@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { clearTokens, getTokens, saveTokens } from '../utils/tokenStorage';
+import { clearTokens, getTokens, saveTokens } from '../native/tokenStorage';
 
 const BASE_URL = 'https://api.the8am.in';
 const AUTH_PATHS = ['/api/v1/iam/request-otp', '/api/v1/iam/verify-otp', '/api/v1/iam/refresh'];

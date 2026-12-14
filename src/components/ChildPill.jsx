@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import AppText from './AppText';
-import { colors, fonts, radius, shadows } from '../styles';
+import { colors, fonts, radius, shadows } from '../theme';
 
 export default function ChildPill({ name }) {
   return (

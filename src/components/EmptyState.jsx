@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import AppText from './AppText';
 import AppButton from './AppButton';
 import IconTile from './IconTile';
-import { colors, radius } from '../styles';
+import { colors, radius } from '../theme';
 
 export default function EmptyState({ icon, iconBg, title, message, actionTitle, onAction, style }) {
   return (

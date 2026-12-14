@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
-import { colors, radius, shadows } from '../styles';
+import { colors, radius, shadows } from '../theme';
 
 export default function BackButton({ onPress, style }) {
   return (

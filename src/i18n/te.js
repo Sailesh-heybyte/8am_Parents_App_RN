@@ -99,6 +99,7 @@ export default {
   currentLocationFailed: "మీ ప్రస్తుత స్థానం దొరకలేదు. పిన్ ఉంచడానికి మ్యాప్‌ను జరపండి.",
   trackingNoBusTitle: "ఇంకా బస్ కేటాయించలేదు",
   trackingNoBusDesc: "{childName}కి ఇంకా స్కూల్ బస్ కేటాయించలేదు. బస్ మరియు స్టాప్ కేటాయించడానికి దయచేసి స్కూల్‌ను సంప్రదించండి.",
+  trackingNoActiveTripTitle: "యాక్టివ్ ట్రిప్ కనబడలేదు",
   trackingNotRunningTitle: "బస్ ఇప్పుడు ట్రిప్‌లో లేదు",
   trackingNotRunningDesc: "{childName} బస్ ఇప్పుడు ట్రిప్‌లో లేదు. బస్ ట్రిప్ మొదలవగానే లైవ్ ట్రాకింగ్ మొదలవుతుంది.",
   trackingConnecting: "కనెక్ట్ అవుతోంది…",
@@ -116,4 +117,10 @@ export default {
   trackingNoAccessDesc: "మీ అకౌంట్ {childName} బస్‌కు లింక్ కాలేదు. దయచేసి స్కూల్‌ను సంప్రదించండి.",
   trackingFailedTitle: "ట్రాకింగ్ లోడ్ కాలేదు",
   tryAgain: "మళ్లీ ప్రయత్నించండి",
+  enableBusNotifications: "బస్ రాక నోటిఫికేషన్లు ఆన్ చేయండి",
+  enableBusNotificationsDesc: "బస్ మీ స్టాప్ దగ్గరకు వస్తున్నప్పుడు తక్షణ అప్‌డేట్‌లు పొందండి.",
+  enable: "ఆన్ చేయండి",
+  notNow: "ఇప్పుడు వద్దు",
+  notificationsEnabled: "నోటిఫికేషన్లు విజయవంతంగా ఆన్ అయ్యాయి!",
+  notificationsSettingsHint: "నోటిఫికేషన్లు ఆన్ చేయలేకపోయాం. ఫోన్ సెట్టింగ్స్‌లో ఈ యాప్‌కు నోటిఫికేషన్ల అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి.",
 };

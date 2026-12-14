@@ -99,6 +99,7 @@ export default {
   currentLocationFailed: "Couldn't get your current location. Move the map to place the pin.",
   trackingNoBusTitle: "No bus assigned yet",
   trackingNoBusDesc: "{childName} hasn't been assigned to a school bus yet. Please contact the school to get a bus and stop assigned.",
+  trackingNoActiveTripTitle: "No active trip found",
   trackingNotRunningTitle: "Bus isn't on a trip",
   trackingNotRunningDesc: "{childName}'s bus isn't on a trip right now. Live tracking starts as soon as the bus begins its trip.",
   trackingConnecting: "Connecting…",
@@ -116,4 +117,10 @@ export default {
   trackingNoAccessDesc: "Your account isn't linked to {childName}'s bus. Please contact the school.",
   trackingFailedTitle: "Couldn't load tracking",
   tryAgain: "Try Again",
+  enableBusNotifications: "Enable Bus Arrival Notifications",
+  enableBusNotificationsDesc: "Get real-time updates when the bus is approaching your stop.",
+  enable: "Enable",
+  notNow: "Not now",
+  notificationsEnabled: "Notifications enabled successfully!",
+  notificationsSettingsHint: "Couldn't turn on notifications. Please allow notifications for this app in your phone settings and try again.",
 };

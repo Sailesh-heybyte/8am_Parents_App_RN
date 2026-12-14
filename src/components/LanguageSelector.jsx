@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-n
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from './AppText';
 import { LANGUAGES, useLanguage } from '../context/LanguageContext';
-import { colors, fonts, radius, shadows } from '../styles';
+import { colors, fonts, radius, shadows } from '../theme';
 
 export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();

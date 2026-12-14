@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from './AppText';
 import Card from './Card';
-import { colors } from '../styles';
+import { colors } from '../theme';
 
 export default function MessageCard({ icon, text }) {
   return (

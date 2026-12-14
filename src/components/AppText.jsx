@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import useTextScale from '../hooks/useTextScale';
-import { typography } from '../styles';
+import { typography } from '../theme';
 
 export default function AppText({ variant = 'body', color, style, children, ...rest }) {
   const scale = useTextScale();

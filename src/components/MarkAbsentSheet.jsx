@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import BottomSheet from './BottomSheet';
 import MarkAbsentForm from './MarkAbsentForm';
-import { markAbsent } from '../api/absences';
+import { markAbsent } from '../api/absencesApi';
 import { getErrorMessage } from '../utils/errors';
 import { useSnackbar } from '../context/SnackbarContext';
 

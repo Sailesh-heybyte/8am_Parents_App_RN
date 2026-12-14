@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from './AppText';
 import BottomSheet from './BottomSheet';
-import { colors, fonts, radius } from '../styles';
+import { colors, fonts, radius } from '../theme';
 
 export default function ChildPickerSheet({
   visible,

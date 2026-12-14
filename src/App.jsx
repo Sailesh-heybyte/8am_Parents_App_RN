@@ -6,15 +6,15 @@ import { MAPBOX_PUBLIC_TOKEN } from './config';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { SnackbarProvider } from './context/SnackbarContext';
-import RootNavigator from './navigation/RootNavigator';
-import { colors } from './styles';
-import { setupNotificationChannels } from './utils/notifications';
+import AppNavigator from './navigation/AppNavigator';
+import { colors } from './theme';
+import { prepareNotifications } from './native/notifications';
 
 Mapbox.setAccessToken(MAPBOX_PUBLIC_TOKEN);
 
 export default function App() {
   useEffect(() => {
-    setupNotificationChannels().catch(() => {});
+    prepareNotifications();
   }, []);
 
   return (
@@ -23,7 +23,7 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <SnackbarProvider>
-            <RootNavigator />
+            <AppNavigator />
           </SnackbarProvider>
         </AuthProvider>
       </LanguageProvider>
