@@ -15,7 +15,11 @@ export default function Snackbar({ message, type = 'info' }) {
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
   }, [opacity]);
 
   return (
@@ -23,7 +27,11 @@ export default function Snackbar({ message, type = 'info' }) {
       accessibilityLiveRegion="polite"
       style={[
         styles.snackbar,
-        { bottom: insets.bottom + 16, backgroundColor: BACKGROUNDS[type] || BACKGROUNDS.info, opacity },
+        {
+          bottom: insets.bottom + 16,
+          backgroundColor: BACKGROUNDS[type] || BACKGROUNDS.info,
+          opacity,
+        },
       ]}
     >
       <AppText color={colors.surfaceWhite}>{message}</AppText>
@@ -41,4 +49,3 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
 });
-

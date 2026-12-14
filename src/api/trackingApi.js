@@ -1,8 +1,21 @@
 import { openSse } from '../utils/sse';
-import client, { getAccessTokenForStream, refreshSessionForStream } from './client';
+import client, {
+  getAccessTokenForStream,
+  refreshSessionForStream,
+} from './client';
 
 const IDLE_MS = 45000;
 const MAX_WAIT_MS = 30000;
+const NESTED = [
+  'data',
+  'location',
+  'payload',
+  'bus_location',
+  'signal',
+  'position',
+  'coords',
+  'coordinate',
+];
 
 function readNumber(value) {
   if (value == null || value === '') return null;
@@ -10,54 +23,101 @@ function readNumber(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-function locationMap(body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const nested = ['data', 'location', 'payload', 'bus_location', 'signal'];
-  for (let i = 0; i < nested.length; i += 1) {
-    const value = body[nested[i]];
-    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
-  }
-  if ('latitude' in body && 'longitude' in body) return body;
-  return null;
-}
-
-function parseLocation(data) {
-  const loc = locationMap(JSON.parse(data));
-  if (!loc) return null;
-  const lat = readNumber(loc.latitude ?? loc.lat);
-  const lng = readNumber(loc.longitude ?? loc.lng);
-  if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  if (lat === 0 && lng === 0) return null;
-  const rawTime = loc.timestamp;
-  const parsed = typeof rawTime === 'number' ? rawTime : Date.parse(rawTime);
-  return { point: [lng, lat], timestamp: parsed || Date.now() };
-}
-
 function readText(value) {
   return typeof value === 'string' && value.trim() ? value : null;
 }
 
-function parseBoarding(data) {
-  const body = JSON.parse(data);
-  const sources = [];
-  const nested = locationMap(body);
-  if (nested) sources.push(nested);
-  if (body && typeof body === 'object' && !Array.isArray(body)) sources.push(body);
-  for (let i = 0; i < sources.length; i += 1) {
-    const loc = sources[i];
-    const boardedAt = readText(loc.boarded_at) || readText(loc.boardedAt);
-    const boardSource = readText(loc.board_source) || readText(loc.boardSource);
-    const deboardedAt = readText(loc.deboarded_at) || readText(loc.deboardedAt);
-    const deboardSource = readText(loc.deboard_source) || readText(loc.deboardSource);
-    if (boardedAt || boardSource || deboardedAt || deboardSource) {
-      return { boardedAt, boardSource, deboardedAt, deboardSource };
-    }
+function isRecord(value) {
+  return value != null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function findFixBody(body, depth = 0) {
+  if (!isRecord(body) || depth > 4) return null;
+  const lat = body.latitude ?? body.lat;
+  const lng = body.longitude ?? body.lng ?? body.lon;
+  if (lat != null && lat !== '' && lng != null && lng !== '') return body;
+  for (let i = 0; i < NESTED.length; i += 1) {
+    const found = findFixBody(body[NESTED[i]], depth + 1);
+    if (found) return found;
   }
   return null;
 }
 
-export function connectBusTracking(busId, { onLocation, onStatus, onBoarding }) {
-  const url = `${client.defaults.baseURL}/api/v1/tracking/buses/${encodeURIComponent(busId)}/events`;
+function readTimestamp(source) {
+  if (!isRecord(source)) return null;
+  const raw =
+    source.timestamp ??
+    source.updated_at ??
+    source.recorded_at ??
+    source.time ??
+    source.fix_time;
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+    return raw < 1e12 ? raw * 1000 : raw;
+  }
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  const asNumber = Number(raw);
+  if (
+    Number.isFinite(asNumber) &&
+    asNumber > 0 &&
+    !raw.includes('-') &&
+    !raw.includes(':')
+  ) {
+    return asNumber < 1e12 ? asNumber * 1000 : asNumber;
+  }
+  const parsed = Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseLocation(data) {
+  const body = JSON.parse(data);
+  const loc = findFixBody(body);
+  if (!loc) return null;
+  const lat = readNumber(loc.latitude ?? loc.lat);
+  const lng = readNumber(loc.longitude ?? loc.lng ?? loc.lon);
+  if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+    return null;
+  if (lat === 0 && lng === 0) return null;
+  return {
+    point: [lng, lat],
+    timestamp: readTimestamp(loc) ?? readTimestamp(body) ?? Date.now(),
+  };
+}
+
+function boardingFrom(loc) {
+  const boardedAt = readText(loc.boarded_at) || readText(loc.boardedAt);
+  const boardSource = readText(loc.board_source) || readText(loc.boardSource);
+  const deboardedAt = readText(loc.deboarded_at) || readText(loc.deboardedAt);
+  const deboardSource =
+    readText(loc.deboard_source) || readText(loc.deboardSource);
+  if (!boardedAt && !boardSource && !deboardedAt && !deboardSource) return null;
+  return { boardedAt, boardSource, deboardedAt, deboardSource };
+}
+
+function parseBoarding(data) {
+  const body = JSON.parse(data);
+  if (!isRecord(body)) return null;
+  const own = boardingFrom(body);
+  if (own) return own;
+  for (let i = 0; i < 5; i += 1) {
+    const value = body[NESTED[i]];
+    if (!isRecord(value)) continue;
+    const nested = boardingFrom(value);
+    if (nested) return nested;
+  }
+  return null;
+}
+
+function samePlace(a, b) {
+  return a != null && a[0] === b[0] && a[1] === b[1];
+}
+
+export function connectBusTracking(
+  busId,
+  { onLocation, onStatus, onBoarding }
+) {
+  const url = `${
+    client.defaults.baseURL
+  }/api/v1/tracking/buses/${encodeURIComponent(busId)}/events`;
   let closeStream = null;
   let idleTimer = null;
   let retryTimer = null;
@@ -66,12 +126,14 @@ export function connectBusTracking(busId, { onLocation, onStatus, onBoarding }) 
   let stopped = false;
   let sawLocation = false;
   let lastTimestamp = null;
+  let lastPoint = null;
 
   function stop() {
     stopped = true;
     clearTimeout(idleTimer);
     clearTimeout(retryTimer);
     closeStream?.();
+    closeStream = null;
   }
 
   function retry() {
@@ -85,7 +147,7 @@ export function connectBusTracking(busId, { onLocation, onStatus, onBoarding }) 
     retryTimer = setTimeout(connect, wait);
   }
 
-  function resetIdleTimer() {
+  function armIdleTimer() {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(retry, IDLE_MS);
   }
@@ -110,9 +172,38 @@ export function connectBusTracking(busId, { onLocation, onStatus, onBoarding }) 
     retry();
   }
 
+  function takeFix(data) {
+    let fix = null;
+    try {
+      fix = parseLocation(data);
+    } catch {
+      return;
+    }
+    if (!fix) return;
+    if (
+      samePlace(lastPoint, fix.point) &&
+      lastTimestamp != null &&
+      fix.timestamp <= lastTimestamp
+    )
+      return;
+    if (lastTimestamp == null || fix.timestamp > lastTimestamp)
+      lastTimestamp = fix.timestamp;
+    lastPoint = fix.point;
+    sawLocation = true;
+    onStatus('live');
+    onLocation(fix);
+  }
+
+  function takeBoarding(data) {
+    try {
+      const boarding = parseBoarding(data);
+      if (boarding) onBoarding?.(boarding);
+    } catch {}
+  }
+
   async function connect() {
     if (stopped) return;
-    onStatus(attempt === 0 ? 'connecting' : 'reconnecting');
+    onStatus(sawLocation || attempt > 0 ? 'reconnecting' : 'connecting');
     const token = await getAccessTokenForStream();
     if (stopped) return;
     closeStream = openSse(url, {
@@ -121,36 +212,19 @@ export function connectBusTracking(busId, { onLocation, onStatus, onBoarding }) 
         attempt = 0;
         refreshed = false;
       },
-      onActivity: resetIdleTimer,
+      onActivity: armIdleTimer,
       onEvent({ event, data }) {
-        let boarding = null;
-        try {
-          boarding = parseBoarding(data);
-        } catch {
-          boarding = null;
-        }
-        if (boarding) onBoarding?.(boarding);
+        takeBoarding(data);
         if (event === 'no_active_trip') {
           stop();
           onStatus(sawLocation ? 'ended' : 'noTrip');
           return;
         }
-        if (event !== 'location') return;
-        let fix = null;
-        try {
-          fix = parseLocation(data);
-        } catch {
-          fix = null;
-        }
-        if (!fix || (lastTimestamp != null && fix.timestamp < lastTimestamp)) return;
-        lastTimestamp = fix.timestamp;
-        sawLocation = true;
-        onStatus('live');
-        onLocation(fix);
+        if (event === 'location') takeFix(data);
       },
       onClose: handleClose,
     });
-    resetIdleTimer();
+    armIdleTimer();
   }
 
   connect();

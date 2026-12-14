@@ -26,7 +26,12 @@ export default function ScreenHeader({ title, subtitle, onBack, right }) {
 
 const styles = StyleSheet.create({
   header: { paddingTop: 16, paddingBottom: 16 },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   title: { fontSize: 26 },
   subtitle: { fontSize: 13, marginTop: 4 },
 });

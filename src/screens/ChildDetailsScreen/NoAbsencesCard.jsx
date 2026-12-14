@@ -11,7 +11,11 @@ export default function NoAbsencesCard({ childName, onMarkPress }) {
   return (
     <Card style={styles.card}>
       <View style={styles.iconCircle}>
-        <MaterialIcons name="check-circle-outline" size={24} color={colors.liveGreen} />
+        <MaterialIcons
+          name="check-circle-outline"
+          size={24}
+          color={colors.liveGreen}
+        />
       </View>
       <AppText variant="heading3" style={styles.title}>
         {t('noAbsencesRecorded')}
@@ -58,4 +62,3 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.inputFill },
 });
-

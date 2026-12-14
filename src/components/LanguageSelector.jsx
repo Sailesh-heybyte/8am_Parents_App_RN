@@ -1,5 +1,11 @@
 import React, { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from './AppText';
 import { LANGUAGES, useLanguage } from '../context/LanguageContext';
@@ -11,7 +17,8 @@ export default function LanguageSelector() {
   const pillRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState(null);
-  const current = LANGUAGES.find(item => item.code === language) || LANGUAGES[0];
+  const current =
+    LANGUAGES.find((item) => item.code === language) || LANGUAGES[0];
 
   function openMenu() {
     pillRef.current?.measureInWindow((x, y, width, height) => {
@@ -26,7 +33,9 @@ export default function LanguageSelector() {
   }
 
   const menuWidth = Math.max(96, anchor?.width || 0);
-  const menuLeft = anchor ? Math.max(8, Math.min(anchor.x, screenWidth - menuWidth - 8)) : 0;
+  const menuLeft = anchor
+    ? Math.max(8, Math.min(anchor.x, screenWidth - menuWidth - 8))
+    : 0;
 
   return (
     <>
@@ -37,11 +46,23 @@ export default function LanguageSelector() {
           onPress={openMenu}
           style={styles.pill}
         >
-          <MaterialIcons name="language" size={15} color={colors.textSecondary} />
-          <AppText variant="heading3" color={colors.textPrimary} style={styles.pillLabel}>
+          <MaterialIcons
+            name="language"
+            size={15}
+            color={colors.textSecondary}
+          />
+          <AppText
+            variant="heading3"
+            color={colors.textPrimary}
+            style={styles.pillLabel}
+          >
             {current.label}
           </AppText>
-          <MaterialIcons name="keyboard-arrow-down" size={16} color={colors.textSecondary} />
+          <MaterialIcons
+            name="keyboard-arrow-down"
+            size={16}
+            color={colors.textSecondary}
+          />
         </Pressable>
       </View>
       <Modal
@@ -53,21 +74,45 @@ export default function LanguageSelector() {
         onRequestClose={() => setOpen(false)}
       >
         <View style={styles.overlay}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setOpen(false)}
+          />
           {anchor ? (
-            <View style={[styles.menu, { top: anchor.y + anchor.height + 4, left: menuLeft, minWidth: menuWidth }]}>
-              {LANGUAGES.map(item => {
+            <View
+              style={[
+                styles.menu,
+                {
+                  top: anchor.y + anchor.height + 4,
+                  left: menuLeft,
+                  minWidth: menuWidth,
+                },
+              ]}
+            >
+              {LANGUAGES.map((item) => {
                 const selected = item.code === language;
                 return (
-                  <Pressable key={item.code} onPress={() => choose(item.code)} style={styles.menuRow}>
+                  <Pressable
+                    key={item.code}
+                    onPress={() => choose(item.code)}
+                    style={styles.menuRow}
+                  >
                     <AppText
                       variant="label"
                       color={selected ? colors.primaryNavy : colors.textPrimary}
-                      style={selected ? styles.menuTextSelected : styles.menuText}
+                      style={
+                        selected ? styles.menuTextSelected : styles.menuText
+                      }
                     >
                       {item.label}
                     </AppText>
-                    {selected ? <MaterialIcons name="check" size={16} color={colors.primaryNavy} /> : null}
+                    {selected ? (
+                      <MaterialIcons
+                        name="check"
+                        size={16}
+                        color={colors.primaryNavy}
+                      />
+                    ) : null}
                   </Pressable>
                 );
               })}

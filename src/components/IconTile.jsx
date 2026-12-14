@@ -4,7 +4,13 @@ import { radius } from '../theme';
 
 export default function IconTile({ children, bg, size = 36, style }) {
   return (
-    <View style={[styles.tile, { width: size, height: size, backgroundColor: bg }, style]}>
+    <View
+      style={[
+        styles.tile,
+        { width: size, height: size, backgroundColor: bg },
+        style,
+      ]}
+    >
       {children}
     </View>
   );
@@ -17,4 +23,3 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
-

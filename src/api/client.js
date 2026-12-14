@@ -2,7 +2,11 @@ import axios from 'axios';
 import { clearTokens, getTokens, saveTokens } from '../native/tokenStorage';
 
 const BASE_URL = 'https://api.the8am.in';
-const AUTH_PATHS = ['/api/v1/iam/request-otp', '/api/v1/iam/verify-otp', '/api/v1/iam/refresh'];
+const AUTH_PATHS = [
+  '/api/v1/iam/request-otp',
+  '/api/v1/iam/verify-otp',
+  '/api/v1/iam/refresh',
+];
 
 const client = axios.create({
   baseURL: BASE_URL,
@@ -18,10 +22,10 @@ export function setOnSessionExpired(callback) {
 }
 
 function isAuthPath(url = '') {
-  return AUTH_PATHS.some(path => url.includes(path));
+  return AUTH_PATHS.some((path) => url.includes(path));
 }
 
-client.interceptors.request.use(async config => {
+client.interceptors.request.use(async (config) => {
   if (!isAuthPath(config.url)) {
     const tokens = await getTokens();
     if (tokens?.accessToken) {
@@ -38,9 +42,12 @@ async function refreshAccessToken() {
     const { data } = await axios.post(
       `${BASE_URL}/api/v1/iam/refresh`,
       { refresh_token: tokens.refreshToken },
-      { timeout: 15000 },
+      { timeout: 15000 }
     );
-    await saveTokens({ accessToken: data.access_token, refreshToken: data.refresh_token });
+    await saveTokens({
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+    });
     return data.access_token;
   } catch {
     return null;
@@ -63,10 +70,14 @@ async function endSession(error) {
 }
 
 client.interceptors.response.use(
-  response => response,
-  async error => {
+  (response) => response,
+  async (error) => {
     const original = error.config;
-    if (error.response?.status !== 401 || !original || isAuthPath(original.url)) {
+    if (
+      error.response?.status !== 401 ||
+      !original ||
+      isAuthPath(original.url)
+    ) {
       return Promise.reject(error);
     }
     if (original._retry) {
@@ -81,7 +92,7 @@ client.interceptors.response.use(
 
     original.headers.Authorization = `Bearer ${accessToken}`;
     return client(original);
-  },
+  }
 );
 
 export async function getAccessTokenForStream() {
@@ -99,8 +110,7 @@ export async function refreshSessionForStream() {
   if (accessToken) return true;
   try {
     await clearTokens();
-  } catch {
-  }
+  } catch {}
   onSessionExpired();
   return false;
 }

@@ -8,7 +8,11 @@ import { colors, fonts } from '../../theme';
 
 const PRIORITY = {
   urgent: { label: 'Urgent', color: colors.errorRed, bg: colors.errorRedBg },
-  important: { label: 'Important', color: colors.importantOrange, bg: colors.warningOrangeBg },
+  important: {
+    label: 'Important',
+    color: colors.importantOrange,
+    bg: colors.warningOrangeBg,
+  },
   normal: { label: 'Notice', color: colors.primaryNavy, bg: colors.noticeBg },
 };
 
@@ -16,8 +20,10 @@ export default function AnnouncementCard({ announcement }) {
   const [expanded, setExpanded] = useState(false);
 
   function handlePress() {
-    LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity'));
-    setExpanded(v => !v);
+    LayoutAnimation.configureNext(
+      LayoutAnimation.create(220, 'easeInEaseOut', 'opacity')
+    );
+    setExpanded((v) => !v);
   }
 
   const priority = PRIORITY[announcement?.priority] || PRIORITY.normal;
@@ -132,4 +138,3 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 });
-

@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, ActivityIndicator, FlatList, RefreshControl, View, useWindowDimensions } from 'react-native';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChildPill from '../../components/ChildPill';
 import MessageCard from '../../components/MessageCard';
@@ -29,7 +36,9 @@ export default function TripHistoryScreen({ navigation, route }) {
       setError('');
       setTrips(await getTripHistory(child.id));
     } catch (e) {
-      setError(getErrorMessage(e, "Couldn't load trip history. Pull to retry."));
+      setError(
+        getErrorMessage(e, "Couldn't load trip history. Pull to retry.")
+      );
     }
   }, [child.id]);
 
@@ -58,11 +67,13 @@ export default function TripHistoryScreen({ navigation, route }) {
       ) : (
         <FlatList
           data={error ? [] : trips}
-          keyExtractor={item => item.id}
+          keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <TripCard
               trip={item}
-              onPress={() => navigation.navigate('TripDetail', { child, tripId: item.id })}
+              onPress={() =>
+                navigation.navigate('TripDetail', { child, tripId: item.id })
+              }
             />
           )}
           ItemSeparatorComponent={Separator}
@@ -74,7 +85,11 @@ export default function TripHistoryScreen({ navigation, route }) {
           }
           contentContainerStyle={[styles.list, padding]}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} colors={[colors.primaryNavy]} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primaryNavy]}
+            />
           }
         />
       )}

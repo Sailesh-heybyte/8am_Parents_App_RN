@@ -11,7 +11,9 @@ function toAbsence(item) {
 }
 
 export async function getAbsences(studentId) {
-  const { data } = await client.get(`/api/v1/people/students/${studentId}/absences`);
+  const { data } = await client.get(
+    `/api/v1/people/students/${studentId}/absences`
+  );
   return Array.isArray(data) ? data.map(toAbsence) : [];
 }
 

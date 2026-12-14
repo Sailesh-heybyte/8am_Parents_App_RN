@@ -9,4 +9,3 @@ export default function useTextScale() {
   const widthScale = clamp(width / 400, 0.9, 1.15);
   return clamp(widthScale * fontScale, 0.9, 1.3);
 }
-

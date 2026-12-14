@@ -26,7 +26,11 @@ export default function LeadTimeCard({
         <IconTile size={46} bg={iconBg}>
           {icon}
         </IconTile>
-        <AppText variant="heading3" color={colors.textPrimary} style={styles.title}>
+        <AppText
+          variant="heading3"
+          color={colors.textPrimary}
+          style={styles.title}
+        >
           {title}
         </AppText>
       </View>
@@ -45,10 +49,18 @@ export default function LeadTimeCard({
         ]}
       >
         <View>
-          <AppText variant="label" color={colors.textSecondary} style={styles.radiusLabel}>
+          <AppText
+            variant="label"
+            color={colors.textSecondary}
+            style={styles.radiusLabel}
+          >
             {t('notificationRadius')}
           </AppText>
-          <AppText variant="heading3" color={colors.primaryNavy} style={styles.radiusValue}>
+          <AppText
+            variant="heading3"
+            color={colors.primaryNavy}
+            style={styles.radiusValue}
+          >
             {away}
           </AppText>
         </View>

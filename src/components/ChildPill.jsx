@@ -6,7 +6,11 @@ import { colors, fonts, radius, shadows } from '../theme';
 export default function ChildPill({ name }) {
   return (
     <View style={styles.pill}>
-      <AppText variant="bodySmall" color={colors.primaryNavy} style={styles.text}>
+      <AppText
+        variant="bodySmall"
+        color={colors.primaryNavy}
+        style={styles.text}
+      >
         {name}
       </AppText>
     </View>

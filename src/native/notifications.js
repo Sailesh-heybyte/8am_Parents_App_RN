@@ -1,8 +1,11 @@
-import notifee, { AndroidImportance, AuthorizationStatus, TriggerType } from '@notifee/react-native';
+import notifee, {
+  AndroidImportance,
+  AuthorizationStatus,
+  TriggerType,
+} from '@notifee/react-native';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { colors } from '../theme';
 
-// Channel ids match the Flutter app and the backend.
 const CHANNELS = [
   {
     id: 'default_8am',
@@ -31,7 +34,7 @@ const CHANNELS = [
 
 export async function setupNotificationChannels() {
   await Promise.all([
-    ...CHANNELS.map(channel =>
+    ...CHANNELS.map((channel) =>
       notifee.createChannel({
         id: channel.id,
         name: channel.name,
@@ -40,17 +43,21 @@ export async function setupNotificationChannels() {
         vibration: true,
         badge: true,
         ...(channel.sound ? { sound: channel.sound } : null),
-      }),
+      })
     ),
-    // Clears alarms queued by the removed morning-trip demo.
-    ...['demo-am-1', 'demo-am-2', 'demo-am-3', 'demo-am-4'].map(id => notifee.cancelNotification(id)),
+    ...['demo-am-1', 'demo-am-2', 'demo-am-3', 'demo-am-4'].map((id) =>
+      notifee.cancelNotification(id)
+    ),
   ]);
 }
 
 const POST_NOTIFICATIONS = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
 
 function isAllowed(status) {
-  return status === AuthorizationStatus.AUTHORIZED || status === AuthorizationStatus.PROVISIONAL;
+  return (
+    status === AuthorizationStatus.AUTHORIZED ||
+    status === AuthorizationStatus.PROVISIONAL
+  );
 }
 
 export async function hasNotificationPermission() {
@@ -67,8 +74,6 @@ export async function askNotificationPermission() {
   return isAllowed(settings.authorizationStatus);
 }
 
-// 'granted' shows the success snackbar. 'blocked' means Android or iOS will not
-// show the allow dialog again, so the parent has to turn it on in Settings.
 export async function requestNotificationPermission() {
   if (Platform.OS === 'android' && Platform.Version >= 33) {
     const result = await PermissionsAndroid.request(POST_NOTIFICATIONS);
@@ -81,7 +86,8 @@ export async function requestNotificationPermission() {
   if (Platform.OS === 'android') {
     return isAllowed(before.authorizationStatus) ? 'granted' : 'blocked';
   }
-  if (before.authorizationStatus === AuthorizationStatus.DENIED) return 'blocked';
+  if (before.authorizationStatus === AuthorizationStatus.DENIED)
+    return 'blocked';
 
   const settings = await notifee.requestPermission();
   return isAllowed(settings.authorizationStatus) ? 'granted' : 'denied';
@@ -89,8 +95,6 @@ export async function requestNotificationPermission() {
 
 let startupPermissionRequest;
 
-// Creates the channels, then asks once. Later callers share this so Home does
-// not decide the banner while the system dialog is still open.
 export function prepareNotifications() {
   if (!startupPermissionRequest) {
     startupPermissionRequest = setupNotificationChannels()
@@ -102,8 +106,13 @@ export function prepareNotifications() {
 
 const LOGO = require('../assets/images/logo.png');
 
-// Same look as the Flutter app: white 8AM icon in the status bar, logo on the right.
-function buildNotification({ id, channelId = 'default_8am', title, body, data = {} }) {
+function buildNotification({
+  id,
+  channelId = 'default_8am',
+  title,
+  body,
+  data = {},
+}) {
   return {
     id,
     title,
@@ -120,12 +129,10 @@ function buildNotification({ id, channelId = 'default_8am', title, body, data = 
   };
 }
 
-// Firebase pushes will use this same function later (foreground display).
 export async function showNotification(notification) {
   await notifee.displayNotification(buildNotification(notification));
 }
 
-// Shown by Android at the given time, even if the app is closed or the phone is locked.
 export async function scheduleNotification(notification, atMs) {
   await notifee.createTriggerNotification(buildNotification(notification), {
     type: TriggerType.TIMESTAMP,

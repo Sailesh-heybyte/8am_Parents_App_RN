@@ -9,8 +9,16 @@ export default function ComplaintTabs({ value, onChange }) {
 
   return (
     <View style={styles.container}>
-      <Tab label={t('complaintsTitle')} selected={value === 'list'} onPress={() => onChange('list')} />
-      <Tab label={t('newComplaint')} selected={value === 'new'} onPress={() => onChange('new')} />
+      <Tab
+        label={t('complaintsTitle')}
+        selected={value === 'list'}
+        onPress={() => onChange('list')}
+      />
+      <Tab
+        label={t('newComplaint')}
+        selected={value === 'new'}
+        onPress={() => onChange('new')}
+      />
     </View>
   );
 }

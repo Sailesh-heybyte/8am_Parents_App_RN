@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppButton from '../../components/AppButton';
@@ -21,7 +28,11 @@ const CATEGORIES = [
   { label: 'General', value: 'general' },
 ];
 
-export default function NewComplaintForm({ childList, initialStudentId, onSubmitted }) {
+export default function NewComplaintForm({
+  childList,
+  initialStudentId,
+  onSubmitted,
+}) {
   const { t } = useLanguage();
   const showSnackbar = useSnackbar();
   const { width } = useWindowDimensions();
@@ -36,7 +47,7 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  const selectedChild = childList.find(child => child.id === studentId);
+  const selectedChild = childList.find((child) => child.id === studentId);
   const childLabel = selectedChild
     ? selectedChild.stopName
       ? `${selectedChild.name} (${selectedChild.stopName})`
@@ -44,7 +55,7 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
     : 'General / All Children';
 
   function clearError(field) {
-    setErrors(current => {
+    setErrors((current) => {
       if (!current[field]) return current;
       const next = { ...current };
       delete next[field];
@@ -85,12 +96,20 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
       <ScrollView
         keyboardShouldPersistTaps="handled"
         style={styles.fill}
-        contentContainerStyle={[styles.content, padding, { paddingBottom: 40 + insets.bottom }]}
+        contentContainerStyle={[
+          styles.content,
+          padding,
+          { paddingBottom: 40 + insets.bottom },
+        ]}
       >
         <Card style={styles.card}>
           {childList.length > 0 && (
             <View style={styles.section}>
-              <AppText variant="heading3" color={colors.textPrimary} style={styles.sectionLabel}>
+              <AppText
+                variant="heading3"
+                color={colors.textPrimary}
+                style={styles.sectionLabel}
+              >
                 Select Child (Optional)
               </AppText>
               <Pressable
@@ -99,11 +118,23 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
                 onPress={() => setPickerOpen(true)}
                 style={styles.childField}
               >
-                <MaterialIcons name="child-care" size={20} color={colors.textSecondary} />
-                <AppText color={colors.textPrimary} numberOfLines={1} style={styles.childValue}>
+                <MaterialIcons
+                  name="child-care"
+                  size={20}
+                  color={colors.textSecondary}
+                />
+                <AppText
+                  color={colors.textPrimary}
+                  numberOfLines={1}
+                  style={styles.childValue}
+                >
                   {childLabel}
                 </AppText>
-                <MaterialIcons name="arrow-drop-down" size={24} color={colors.textSecondary} />
+                <MaterialIcons
+                  name="arrow-drop-down"
+                  size={24}
+                  color={colors.textSecondary}
+                />
               </Pressable>
               <ChildPickerSheet
                 visible={pickerOpen}
@@ -113,7 +144,7 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
                 selectedId={studentId}
                 childList={childList}
                 onClose={() => setPickerOpen(false)}
-                onSelect={c => {
+                onSelect={(c) => {
                   setStudentId(c ? c.id : null);
                   setPickerOpen(false);
                 }}
@@ -122,11 +153,15 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
           )}
 
           <View style={styles.section}>
-            <AppText variant="heading3" color={colors.textPrimary} style={styles.sectionLabel}>
+            <AppText
+              variant="heading3"
+              color={colors.textPrimary}
+              style={styles.sectionLabel}
+            >
               Category
             </AppText>
             <View style={styles.chips}>
-              {CATEGORIES.map(item => {
+              {CATEGORIES.map((item) => {
                 const selected = item.value === category;
                 return (
                   <Pressable
@@ -135,12 +170,19 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
                     accessibilityState={{ checked: selected }}
                     disabled={isSubmitting}
                     onPress={() => setCategory(item.value)}
-                    style={[styles.chip, selected ? styles.chipSelected : styles.chipIdle]}
+                    style={[
+                      styles.chip,
+                      selected ? styles.chipSelected : styles.chipIdle,
+                    ]}
                   >
                     <AppText
                       variant="label"
-                      color={selected ? colors.surfaceWhite : colors.textPrimary}
-                      style={selected ? styles.chipTextSelected : styles.chipText}
+                      color={
+                        selected ? colors.surfaceWhite : colors.textPrimary
+                      }
+                      style={
+                        selected ? styles.chipTextSelected : styles.chipText
+                      }
                     >
                       {item.label}
                     </AppText>
@@ -151,14 +193,18 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
           </View>
 
           <View style={styles.section}>
-            <AppText variant="heading3" color={colors.textPrimary} style={styles.sectionLabel}>
+            <AppText
+              variant="heading3"
+              color={colors.textPrimary}
+              style={styles.sectionLabel}
+            >
               {t('complaintSubject')}
             </AppText>
             <AppTextInput
               icon="title"
               placeholder="e.g. Bus was late"
               value={subject}
-              onChangeText={text => {
+              onChangeText={(text) => {
                 setSubject(text);
                 clearError('subject');
               }}
@@ -169,7 +215,11 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
             />
           </View>
 
-          <AppText variant="heading3" color={colors.textPrimary} style={styles.sectionLabel}>
+          <AppText
+            variant="heading3"
+            color={colors.textPrimary}
+            style={styles.sectionLabel}
+          >
             {t('complaintDescription')}
           </AppText>
           <AppTextInput
@@ -177,7 +227,7 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
             multiline
             placeholder="e.g. The morning bus arrived about 20 minutes late today."
             value={description}
-            onChangeText={text => {
+            onChangeText={(text) => {
               setDescription(text);
               clearError('description');
             }}
@@ -191,7 +241,13 @@ export default function NewComplaintForm({ childList, initialStudentId, onSubmit
             onPress={handleSubmit}
             loading={isSubmitting}
             disabled={isSubmitting}
-            icon={<MaterialIcons name="send" size={17} color={colors.surfaceWhite} />}
+            icon={
+              <MaterialIcons
+                name="send"
+                size={17}
+                color={colors.surfaceWhite}
+              />
+            }
             style={styles.submit}
           />
         </Card>

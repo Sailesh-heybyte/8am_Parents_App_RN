@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     getTokens()
-      .then(tokens => setIsLoggedIn(!!tokens))
+      .then((tokens) => setIsLoggedIn(!!tokens))
       .catch(() => setIsLoggedIn(false))
       .finally(() => setIsLoading(false));
   }, []);
@@ -28,8 +28,9 @@ export function AuthProvider({ children }) {
   }
 
   async function signOut() {
-    // The device call needs the access token, so it must run before clearTokens.
-    try { await unregisterDevice(await getDeviceId()); } catch {}
+    try {
+      await unregisterDevice(await getDeviceId());
+    } catch {}
     await clearTokens();
     await clearParentName();
     setIsLoggedIn(false);

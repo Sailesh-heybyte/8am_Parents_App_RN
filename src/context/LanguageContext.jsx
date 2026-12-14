@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import en from '../i18n/en';
 import hi from '../i18n/hi';
 import te from '../i18n/te';
@@ -18,29 +25,41 @@ export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState('en');
 
   useEffect(() => {
-    getLanguage().then(code => {
+    getLanguage().then((code) => {
       if (code === 'en' || code === 'hi' || code === 'te') {
         setLanguageState(code);
       }
     });
   }, []);
 
-  const setLanguage = useCallback(code => {
+  const setLanguage = useCallback((code) => {
     setLanguageState(code);
     saveLanguage(code);
   }, []);
 
-  const t = useCallback((key, params) => {
-    const text = STRINGS[language][key] ?? en[key] ?? key;
-    if (!params) return text;
-    return text.replace(/\{(\w+)\}/g, (match, name) =>
-      Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
-    );
-  }, [language]);
+  const t = useCallback(
+    (key, params) => {
+      const text = STRINGS[language][key] ?? en[key] ?? key;
+      if (!params) return text;
+      return text.replace(/\{(\w+)\}/g, (match, name) =>
+        Object.prototype.hasOwnProperty.call(params, name)
+          ? String(params[name])
+          : match
+      );
+    },
+    [language]
+  );
 
-  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
+  const value = useMemo(
+    () => ({ language, setLanguage, t }),
+    [language, setLanguage, t]
+  );
 
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={value}>
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 export function useLanguage() {

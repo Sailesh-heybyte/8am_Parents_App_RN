@@ -1,9 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Mapbox from '@rnmapbox/maps';
 import Svg, { Path } from 'react-native-svg';
-import { BellIcon, BusIcon, CheckCircleIcon, ClockIcon, UserIcon } from 'phosphor-react-native';
+import {
+  BellIcon,
+  BusIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  UserIcon,
+} from 'phosphor-react-native';
 import { getChildRoute } from '../../api/childrenApi';
 import { getRoadPath } from '../../api/directionsApi';
 import { connectBusTracking } from '../../api/trackingApi';
@@ -21,39 +27,68 @@ import LiveBus from './LiveBus';
 
 const HYDERABAD = [78.4867, 17.385];
 const GOLD = '#C4A035';
-const FLAG = 'M56 42V24C56 23.8448 56.0361 23.6916 56.1056 23.5528C56.175 23.4139 56.2758 23.2931 56.4 23.2C57.4386 22.4211 58.7018 22 60 22C63 22 65 24 67.333 24C68.6663 24 69.6887 23.7333 70.4 23.2C70.5486 23.0886 70.7252 23.0207 70.9102 23.004C71.0952 22.9874 71.2811 23.0225 71.4472 23.1056C71.6133 23.1886 71.753 23.3163 71.8507 23.4743C71.9483 23.6322 72 23.8143 72 24V34C72 34.1552 71.9639 34.3084 71.8944 34.4472C71.825 34.5861 71.7242 34.7069 71.6 34.8C70.5614 35.5789 69.2982 36 68 36C65 36 63 34 60 34C58.5241 34 57.1 34.544 56 35.528';
+const FLAG =
+  'M56 42V24C56 23.8448 56.0361 23.6916 56.1056 23.5528C56.175 23.4139 56.2758 23.2931 56.4 23.2C57.4386 22.4211 58.7018 22 60 22C63 22 65 24 67.333 24C68.6663 24 69.6887 23.7333 70.4 23.2C70.5486 23.0886 70.7252 23.0207 70.9102 23.004C71.0952 22.9874 71.2811 23.0225 71.4472 23.1056C71.6133 23.1886 71.753 23.3163 71.8507 23.4743C71.9483 23.6322 72 23.8143 72 24V34C72 34.1552 71.9639 34.3084 71.8944 34.4472C71.825 34.5861 71.7242 34.7069 71.6 34.8C70.5614 35.5789 69.2982 36 68 36C65 36 63 34 60 34C58.5241 34 57.1 34.544 56 35.528';
 
 function StopFlag() {
   return (
     <Svg width={36} height={44} viewBox="53 19 22 26">
-      <Path d={FLAG} stroke={colors.surfaceWhite} strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <Path d={FLAG} stroke={colors.primaryNavy} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path
+        d={FLAG}
+        stroke={colors.surfaceWhite}
+        strokeWidth={4.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <Path
+        d={FLAG}
+        stroke={colors.primaryNavy}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
     </Svg>
   );
 }
 
-const isPlaced = point => point[0] !== 0 || point[1] !== 0;
+const isPlaced = (point) => point[0] !== 0 || point[1] !== 0;
 
 function stopFeature(kind, point, passed) {
-  return { type: 'Feature', properties: { kind, passed }, geometry: { type: 'Point', coordinates: point } };
+  return {
+    type: 'Feature',
+    properties: { kind, passed },
+    geometry: { type: 'Point', coordinates: point },
+  };
 }
 
 function fitToPoints(camera, points) {
   if (!camera || points.length === 0) return;
-  const lngs = points.map(p => p[0]);
-  const lats = points.map(p => p[1]);
+  const lngs = points.map((p) => p[0]);
+  const lats = points.map((p) => p[1]);
   camera.fitBounds(
     [Math.max(...lngs), Math.max(...lats)],
     [Math.min(...lngs), Math.min(...lats)],
     [52, 28, 36, 28],
-    800,
+    800
   );
 }
 
 function tripPeriod(direction) {
   const value = (direction || '').toUpperCase();
-  if (value.includes('PM') || value.includes('DROP') || value.includes('EVENING')) return 'Evening trip';
-  if (value.includes('AM') || value.includes('PICK') || value.includes('MORNING')) return 'Morning trip';
+  if (
+    value.includes('PM') ||
+    value.includes('DROP') ||
+    value.includes('EVENING')
+  )
+    return 'Evening trip';
+  if (
+    value.includes('AM') ||
+    value.includes('PICK') ||
+    value.includes('MORNING')
+  )
+    return 'Morning trip';
   return '';
 }
 
@@ -87,7 +122,11 @@ function mergeBoarding(prev, next) {
 
 function boardingCopy(boarding) {
   if (boarding?.deboardedAt) {
-    return { title: 'Got off the bus', meta: sourceLine(boarding.deboardSource, boarding.deboardedAt), confirmed: true };
+    return {
+      title: 'Got off the bus',
+      meta: sourceLine(boarding.deboardSource, boarding.deboardedAt),
+      confirmed: true,
+    };
   }
   const meta = sourceLine(boarding?.boardSource, boarding?.boardedAt);
   if (meta) return { title: 'Boarding confirmed', meta, confirmed: true };
@@ -101,10 +140,14 @@ export default function TrackBus({ navigation, route: navRoute }) {
   const { width, height } = useWindowDimensions();
   const padding = width < 380 ? 16 : 20;
   const mapHeight = Math.max(200, height - insets.top - insets.bottom - 300);
-  const home = child.homeLatitude != null ? [child.homeLongitude, child.homeLatitude] : null;
+  const home =
+    child.homeLatitude != null
+      ? [child.homeLongitude, child.homeLatitude]
+      : null;
   const initial = (child.name || '').trim().charAt(0).toUpperCase();
 
   const cameraRef = useRef(null);
+  const liveFixRef = useRef(null);
 
   const [route, setRoute] = useState(null);
   const [roadPath, setRoadPath] = useState([]);
@@ -113,8 +156,9 @@ export default function TrackBus({ navigation, route: navRoute }) {
   const [boarding, setBoarding] = useState(null);
   const [status, setStatus] = useState(child.busId ? 'connecting' : 'noBus');
   const [passedStops, setPassedStops] = useState(0);
-  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
   const [now, setNow] = useState(() => Date.now());
+
+  liveFixRef.current = liveFix;
 
   useEffect(() => {
     let active = true;
@@ -123,13 +167,17 @@ export default function TrackBus({ navigation, route: navRoute }) {
         const loaded = await getChildRoute(child.id);
         if (!active) return;
         setRoute(loaded);
-        const waypoints = [loaded.start, ...loaded.stops.map(s => [s.longitude, s.latitude]), loaded.end].filter(isPlaced);
+        const waypoints = [
+          loaded.start,
+          ...loaded.stops.map((s) => [s.longitude, s.latitude]),
+          loaded.end,
+        ].filter(isPlaced);
         setRoadPath(waypoints);
-        fitToPoints(cameraRef.current, waypoints);
+        if (!liveFixRef.current) fitToPoints(cameraRef.current, waypoints);
         const path = await getRoadPath(waypoints);
         if (!active || path.length < 2) return;
         setRoadPath(path);
-        fitToPoints(cameraRef.current, path);
+        if (!liveFixRef.current) fitToPoints(cameraRef.current, path);
       } catch (e) {
         if (active) setRouteError(getErrorMessage(e));
       }
@@ -141,26 +189,24 @@ export default function TrackBus({ navigation, route: navRoute }) {
   }, [child.id]);
 
   useEffect(() => {
-    const sub = AppState.addEventListener('change', state => setAppActive(state === 'active'));
-    return () => sub.remove();
-  }, []);
-
-  useEffect(() => {
     if (!TRACKING_DEMO || roadPath.length < 2) return undefined;
     setStatus('live');
-    const stop = route?.stops?.find(item => item.id === child.stopId);
-    const stopPoint = stop && isPlaced([stop.longitude, stop.latitude]) ? [stop.longitude, stop.latitude] : null;
+    const stop = route?.stops?.find((item) => item.id === child.stopId);
+    const stopPoint =
+      stop && isPlaced([stop.longitude, stop.latitude])
+        ? [stop.longitude, stop.latitude]
+        : null;
     return startRouteDemo(roadPath, stopPoint, setLiveFix);
   }, [roadPath, route, child.stopId]);
 
   useEffect(() => {
-    if (TRACKING_DEMO || !child.busId || !appActive) return undefined;
+    if (TRACKING_DEMO || !child.busId) return undefined;
     return connectBusTracking(child.busId, {
       onLocation: setLiveFix,
       onStatus: setStatus,
-      onBoarding: next => setBoarding(prev => mergeBoarding(prev, next)),
+      onBoarding: (next) => setBoarding((prev) => mergeBoarding(prev, next)),
     });
-  }, [child.busId, appActive]);
+  }, [child.busId]);
 
   useEffect(() => {
     if (!liveFix?.timestamp) return undefined;
@@ -171,26 +217,52 @@ export default function TrackBus({ navigation, route: navRoute }) {
   const stopsShape = useMemo(() => {
     if (!route) return null;
     const features = [];
-    if (isPlaced(route.start)) features.push(stopFeature('start', route.start, false));
+    if (isPlaced(route.start))
+      features.push(stopFeature('start', route.start, false));
     route.stops.forEach((stop, index) => {
       const point = [stop.longitude, stop.latitude];
-      if (isPlaced(point)) features.push(stopFeature(stop.id === child.stopId ? 'child' : 'stop', point, index < passedStops));
+      if (isPlaced(point))
+        features.push(
+          stopFeature(
+            stop.id === child.stopId ? 'child' : 'stop',
+            point,
+            index < passedStops
+          )
+        );
     });
-    if (isPlaced(route.end)) features.push(stopFeature('destination', route.end, false));
+    if (isPlaced(route.end))
+      features.push(stopFeature('destination', route.end, false));
     return features.length ? { type: 'FeatureCollection', features } : null;
   }, [route, child.stopId, passedStops]);
 
-  const stopIndex = route ? route.stops.findIndex(stop => stop.id === child.stopId) : -1;
+  const stopIndex = route
+    ? route.stops.findIndex((stop) => stop.id === child.stopId)
+    : -1;
   const childStop = stopIndex >= 0 ? route.stops[stopIndex] : null;
-  const stopPoint = childStop ? [childStop.longitude, childStop.latitude] : null;
-  const routeLine = [route?.routeName, tripPeriod(route?.direction)].filter(Boolean).join(' · ');
-  const etaMinutes = Number.isFinite(liveFix?.etaMinutes) ? Math.max(0, Math.round(liveFix.etaMinutes)) : null;
+  const stopPoint = childStop
+    ? [childStop.longitude, childStop.latitude]
+    : null;
+  const routeLine = [route?.routeName, tripPeriod(route?.direction)]
+    .filter(Boolean)
+    .join(' · ');
+  const etaMinutes = Number.isFinite(liveFix?.etaMinutes)
+    ? Math.max(0, Math.round(liveFix.etaMinutes))
+    : null;
   const onBus = Boolean(boarding?.boardedAt) && !boarding?.deboardedAt;
   const boardingView = boardingCopy(boarding);
   const freshLabel = updatedLabel(liveFix?.timestamp, now);
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 6, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: padding }]}>
+    <View
+      style={[
+        styles.screen,
+        {
+          paddingTop: insets.top + 6,
+          paddingBottom: Math.max(insets.bottom, 12),
+          paddingHorizontal: padding,
+        },
+      ]}
+    >
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
         <Pressable
@@ -208,9 +280,14 @@ export default function TrackBus({ navigation, route: navRoute }) {
           <UserIcon size={26} color={GOLD} />
         </View>
         <View style={styles.childBody}>
-          <AppText numberOfLines={1} style={styles.childName}>{child.name}</AppText>
+          <AppText numberOfLines={1} style={styles.childName}>
+            {child.name}
+          </AppText>
           <StatusLine status={status} onBus={onBus} />
-          <AppText numberOfLines={1} style={[styles.routeMeta, routeError && styles.routeError]}>
+          <AppText
+            numberOfLines={1}
+            style={[styles.routeMeta, routeError && styles.routeError]}
+          >
             {routeError || routeLine}
           </AppText>
         </View>
@@ -231,62 +308,96 @@ export default function TrackBus({ navigation, route: navRoute }) {
           style={styles.empty}
         />
       ) : (
-      <>
-      <View collapsable={false} style={[styles.mapCard, { height: mapHeight }]}>
-        <AppMapView style={styles.mapFill} scrollEnabled={!liveFix} rotateEnabled={false} pitchEnabled={false}>
-          <Mapbox.Camera ref={cameraRef} defaultSettings={{ centerCoordinate: home || HYDERABAD, zoomLevel: 14.5 }} />
-          {liveFix ? (
-            <LiveBus
-              roadPath={roadPath}
-              stops={route?.stops || []}
-              stopsShape={stopsShape}
-              fix={liveFix}
-              cameraRef={cameraRef}
-              initial={initial}
-              onPassedStops={setPassedStops}
-            />
-          ) : null}
-          {stopPoint && isPlaced(stopPoint) ? (
-            <Mapbox.MarkerView coordinate={stopPoint} allowOverlap anchor={{ x: 0.14, y: 0.88 }}>
-              <StopFlag />
-            </Mapbox.MarkerView>
-          ) : null}
-        </AppMapView>
-        {freshLabel ? (
-          <View style={styles.updatedPill} pointerEvents="none">
-            <AppText style={styles.updatedText}>{freshLabel}</AppText>
+        <>
+          <View
+            collapsable={false}
+            style={[styles.mapCard, { height: mapHeight }]}
+          >
+            <AppMapView
+              style={styles.mapFill}
+              scrollEnabled={!liveFix}
+              rotateEnabled={false}
+              pitchEnabled={false}
+            >
+              <Mapbox.Camera
+                ref={cameraRef}
+                defaultSettings={{
+                  centerCoordinate: home || HYDERABAD,
+                  zoomLevel: 14.5,
+                }}
+              />
+              {liveFix ? (
+                <LiveBus
+                  roadPath={roadPath}
+                  stops={route?.stops || []}
+                  stopsShape={stopsShape}
+                  fix={liveFix}
+                  cameraRef={cameraRef}
+                  initial={initial}
+                  onPassedStops={setPassedStops}
+                />
+              ) : null}
+              {stopPoint && isPlaced(stopPoint) ? (
+                <Mapbox.MarkerView
+                  coordinate={stopPoint}
+                  allowOverlap
+                  anchor={{ x: 0.14, y: 0.88 }}
+                >
+                  <StopFlag />
+                </Mapbox.MarkerView>
+              ) : null}
+            </AppMapView>
+            {freshLabel ? (
+              <View style={styles.updatedPill} pointerEvents="none">
+                <AppText style={styles.updatedText}>{freshLabel}</AppText>
+              </View>
+            ) : null}
           </View>
-        ) : null}
-      </View>
 
-      <View style={styles.stats}>
-        <View style={styles.stat}>
-          <AppText style={styles.statLabel}>Estimated arrival</AppText>
-          <AppText style={styles.etaValue}>{etaMinutes == null ? '—' : t('etaMins', { minutes: etaMinutes })}</AppText>
-        </View>
-        <View style={styles.stat}>
-          <AppText style={styles.statLabel}>Your stop</AppText>
-          <AppText numberOfLines={1} style={styles.stopName}>{childStop?.name || child.stopName || '—'}</AppText>
-          {stopIndex >= 0 ? (
-            <AppText style={styles.stopMeta}>
-              {`Stop ${stopIndex + 1} of ${route.stops.length}`}
-            </AppText>
-          ) : null}
-        </View>
-      </View>
+          <View style={styles.stats}>
+            <View style={styles.stat}>
+              <AppText style={styles.statLabel}>Estimated arrival</AppText>
+              <AppText style={styles.etaValue}>
+                {etaMinutes == null
+                  ? '—'
+                  : t('etaMins', { minutes: etaMinutes })}
+              </AppText>
+            </View>
+            <View style={styles.stat}>
+              <AppText style={styles.statLabel}>Your stop</AppText>
+              <AppText numberOfLines={1} style={styles.stopName}>
+                {childStop?.name || child.stopName || '—'}
+              </AppText>
+              {stopIndex >= 0 ? (
+                <AppText style={styles.stopMeta}>
+                  {`Stop ${stopIndex + 1} of ${route.stops.length}`}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
 
-      <View style={styles.boarding}>
-        {boardingView.confirmed ? (
-          <CheckCircleIcon weight="fill" size={22} color={colors.liveGreen} />
-        ) : (
-          <ClockIcon size={22} color={colors.textSecondary} />
-        )}
-        <View style={styles.boardingBody}>
-          <AppText style={styles.boardingTitle}>{boardingView.title}</AppText>
-          {boardingView.meta ? <AppText style={styles.boardingMeta}>{boardingView.meta}</AppText> : null}
-        </View>
-      </View>
-      </>
+          <View style={styles.boarding}>
+            {boardingView.confirmed ? (
+              <CheckCircleIcon
+                weight="fill"
+                size={22}
+                color={colors.liveGreen}
+              />
+            ) : (
+              <ClockIcon size={22} color={colors.textSecondary} />
+            )}
+            <View style={styles.boardingBody}>
+              <AppText style={styles.boardingTitle}>
+                {boardingView.title}
+              </AppText>
+              {boardingView.meta ? (
+                <AppText style={styles.boardingMeta}>
+                  {boardingView.meta}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+        </>
       )}
     </View>
   );
@@ -306,7 +417,14 @@ function StatusLine({ status, onBus }) {
   const text = messages[status];
   if (!text) return null;
   const isError = status === 'noAccess' || status === 'signedOut';
-  return <AppText numberOfLines={1} style={[styles.statusFallback, isError && styles.routeError]}>{text}</AppText>;
+  return (
+    <AppText
+      numberOfLines={1}
+      style={[styles.statusFallback, isError && styles.routeError]}
+    >
+      {text}
+    </AppText>
+  );
 }
 
 const styles = StyleSheet.create({

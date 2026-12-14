@@ -5,7 +5,9 @@ function toIdentifier(phone) {
 }
 
 export async function requestOtp(phone) {
-  await client.post('/api/v1/iam/request-otp', { identifier: toIdentifier(phone) });
+  await client.post('/api/v1/iam/request-otp', {
+    identifier: toIdentifier(phone),
+  });
 }
 
 export async function verifyOtp(phone, code) {

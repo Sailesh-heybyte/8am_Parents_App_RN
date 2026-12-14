@@ -7,7 +7,12 @@ import LanguageSelector from '../../components/LanguageSelector';
 import { useLanguage } from '../../context/LanguageContext';
 import { colors } from '../../theme';
 
-export default function HomeTopBar({ scrollY, onBellPress, onLogout, horizontalPadding }) {
+export default function HomeTopBar({
+  scrollY,
+  onBellPress,
+  onLogout,
+  horizontalPadding,
+}) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const backgroundOpacity = scrollY.interpolate({
@@ -17,19 +22,36 @@ export default function HomeTopBar({ scrollY, onBellPress, onLogout, horizontalP
   });
 
   return (
-    <View pointerEvents="box-none" style={[styles.bar, { paddingTop: insets.top, height: insets.top + 60 }]}>
-      <Animated.View pointerEvents="none" style={[styles.background, { opacity: backgroundOpacity }]} />
-      <View pointerEvents="box-none" style={[styles.row, { paddingHorizontal: horizontalPadding }]}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.bar, { paddingTop: insets.top, height: insets.top + 60 }]}
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.background, { opacity: backgroundOpacity }]}
+      />
+      <View
+        pointerEvents="box-none"
+        style={[styles.row, { paddingHorizontal: horizontalPadding }]}
+      >
         <LanguageSelector />
         <View style={styles.actions}>
           <IconButton
             onPress={onBellPress}
             accessibilityLabel={t('announcements')}
           >
-            <MaterialIcons name="notifications-none" size={20} color={colors.textPrimary} />
+            <MaterialIcons
+              name="notifications-none"
+              size={20}
+              color={colors.textPrimary}
+            />
           </IconButton>
           <IconButton onPress={onLogout} accessibilityLabel={t('logout')}>
-            <MaterialIcons name="logout" size={18} color={colors.textSecondary} />
+            <MaterialIcons
+              name="logout"
+              size={18}
+              color={colors.textSecondary}
+            />
           </IconButton>
         </View>
       </View>
@@ -60,4 +82,3 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 });
-

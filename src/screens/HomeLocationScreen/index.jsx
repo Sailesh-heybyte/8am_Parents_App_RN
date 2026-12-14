@@ -8,7 +8,10 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import Mapbox from '@rnmapbox/maps';
 import AppButton from '../../components/AppButton';
@@ -16,11 +19,17 @@ import AppMapView from '../../components/AppMapView';
 import AppText from '../../components/AppText';
 import AppTextInput from '../../components/AppTextInput';
 import BackButton from '../../components/BackButton';
-import { getNotificationSettings, updateHomeLocation } from '../../api/childrenApi';
+import {
+  getNotificationSettings,
+  updateHomeLocation,
+} from '../../api/childrenApi';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSnackbar } from '../../context/SnackbarContext';
 import { getErrorMessage } from '../../utils/errors';
-import { getCurrentPosition, requestLocationPermission } from '../../native/location';
+import {
+  getCurrentPosition,
+  requestLocationPermission,
+} from '../../native/location';
 import { colors, fonts, shadows } from '../../theme';
 
 const DEFAULT_CENTER = [83.2185, 17.6868];
@@ -46,9 +55,11 @@ export default function HomeLocation({ navigation, route }) {
   useEffect(() => {
     let active = true;
     getNotificationSettings(child.id)
-      .then(settings => {
+      .then((settings) => {
         if (active && settings.homeAddress) {
-          setAddress(current => (current === '' ? settings.homeAddress : current));
+          setAddress((current) =>
+            current === '' ? settings.homeAddress : current
+          );
         }
       })
       .catch(() => {});
@@ -97,12 +108,18 @@ export default function HomeLocation({ navigation, route }) {
     setIsSaving(true);
     try {
       const [longitude, latitude] = await mapRef.current.getCenter();
-      await updateHomeLocation(child.id, { latitude, longitude, address: address.trim() });
+      await updateHomeLocation(child.id, {
+        latitude,
+        longitude,
+        address: address.trim(),
+      });
       showSnackbar(t('homeLocationSaved'), 'success');
       navigation.popTo(
         'ChildDetails',
-        { child: { ...child, homeLatitude: latitude, homeLongitude: longitude } },
-        { merge: true },
+        {
+          child: { ...child, homeLatitude: latitude, homeLongitude: longitude },
+        },
+        { merge: true }
       );
     } catch (e) {
       showSnackbar(getErrorMessage(e), 'error');
@@ -130,13 +147,20 @@ export default function HomeLocation({ navigation, route }) {
           <Mapbox.Camera
             ref={cameraRef}
             defaultSettings={{
-              centerCoordinate: hasHome ? [child.homeLongitude, child.homeLatitude] : DEFAULT_CENTER,
+              centerCoordinate: hasHome
+                ? [child.homeLongitude, child.homeLatitude]
+                : DEFAULT_CENTER,
               zoomLevel: hasHome ? PIN_ZOOM : 12,
             }}
           />
         </AppMapView>
         <View pointerEvents="none" style={styles.pinLayer}>
-          <MaterialIcons name="location-on" size={48} color={colors.errorRed} style={styles.pin} />
+          <MaterialIcons
+            name="location-on"
+            size={48}
+            color={colors.errorRed}
+            style={styles.pin}
+          />
         </View>
         <Pressable
           accessibilityRole="button"
@@ -155,7 +179,11 @@ export default function HomeLocation({ navigation, route }) {
           {isLocating ? (
             <ActivityIndicator size={18} color={colors.primaryNavy} />
           ) : (
-            <MaterialIcons name="my-location" size={20} color={colors.primaryNavy} />
+            <MaterialIcons
+              name="my-location"
+              size={20}
+              color={colors.primaryNavy}
+            />
           )}
           <AppText color={colors.primaryNavy} style={styles.locateText}>
             {t('useCurrentLocation')}
@@ -164,7 +192,9 @@ export default function HomeLocation({ navigation, route }) {
       </View>
 
       <KeyboardAvoidingView behavior="padding">
-        <View style={[styles.panel, padding, { paddingBottom: 16 + insets.bottom }]}>
+        <View
+          style={[styles.panel, padding, { paddingBottom: 16 + insets.bottom }]}
+        >
           <AppText variant="bodySecondary">
             {t('homePinHint', { childName: child.name })}
           </AppText>
@@ -173,7 +203,7 @@ export default function HomeLocation({ navigation, route }) {
             label={t('homeAddressLabel')}
             labelBackground={colors.surfaceWhite}
             value={address}
-            onChangeText={text => {
+            onChangeText={(text) => {
               setAddress(text);
               setAddressError('');
             }}

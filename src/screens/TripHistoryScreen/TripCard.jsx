@@ -17,8 +17,13 @@ const OUTCOMES = {
 
 export default function TripCard({ trip, onPress }) {
   const isPickup = trip.direction === 'AM_PICKUP';
-  const outcome = OUTCOMES[trip.outcome] || { label: trip.outcome, tone: 'neutral' };
-  const meta = [trip.routeName, trip.registrationNumber].filter(Boolean).join(' · ');
+  const outcome = OUTCOMES[trip.outcome] || {
+    label: trip.outcome,
+    tone: 'neutral',
+  };
+  const meta = [trip.routeName, trip.registrationNumber]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Card onPress={onPress} style={styles.card}>
@@ -31,16 +36,27 @@ export default function TripCard({ trip, onPress }) {
       </IconTile>
       <View style={styles.info}>
         <AppText variant="heading3" style={styles.title}>
-          {isPickup ? 'Morning pickup' : 'Evening drop'} · {formatDate(trip.date)}
+          {isPickup ? 'Morning pickup' : 'Evening drop'} ·{' '}
+          {formatDate(trip.date)}
         </AppText>
         {meta !== '' && (
           <AppText variant="bodySmall" numberOfLines={1} style={styles.meta}>
             {meta}
           </AppText>
         )}
-        <StatusBadge label={outcome.label} tone={outcome.tone} style={styles.badge} />
+        <StatusBadge
+          label={outcome.label}
+          tone={outcome.tone}
+          style={styles.badge}
+        />
       </View>
-      {onPress && <MaterialIcons name="chevron-right" size={22} color={colors.textSecondary} />}
+      {onPress && (
+        <MaterialIcons
+          name="chevron-right"
+          size={22}
+          color={colors.textSecondary}
+        />
+      )}
     </Card>
   );
 }

@@ -33,9 +33,21 @@ export default function AppTextInput({
 
   const labelMotion = {
     transform: [
-      { translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [0, 12 - restLeft] }) },
-      { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, -25] }) },
-      { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.78] }) },
+      {
+        translateX: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, 12 - restLeft],
+        }),
+      },
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, -25],
+        }),
+      },
+      {
+        scale: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.78] }),
+      },
     ],
   };
 
@@ -59,7 +71,11 @@ export default function AppTextInput({
           />
         )}
         <TextInput
-          style={[styles.input, { fontSize: 15 * scale }, multiline && styles.multilineInput]}
+          style={[
+            styles.input,
+            { fontSize: 15 * scale },
+            multiline && styles.multilineInput,
+          ]}
           value={value}
           editable={editable}
           placeholderTextColor={colors.textSecondary}
@@ -77,7 +93,10 @@ export default function AppTextInput({
             style={[
               styles.label,
               { fontSize: 13.5 * scale },
-              { left: restLeft - 4, backgroundColor: active ? labelBackground : 'transparent' },
+              {
+                left: restLeft - 4,
+                backgroundColor: active ? labelBackground : 'transparent',
+              },
               labelMotion,
             ]}
           >
@@ -86,7 +105,11 @@ export default function AppTextInput({
         )}
       </View>
       {error ? (
-        <AppText variant="bodySmall" color={colors.errorRed} style={styles.errorText}>
+        <AppText
+          variant="bodySmall"
+          color={colors.errorRed}
+          style={styles.errorText}
+        >
           {error}
         </AppText>
       ) : null}

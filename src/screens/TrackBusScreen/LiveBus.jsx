@@ -11,25 +11,40 @@ const FOLLOW_ZOOM = 15.5;
 const PULSE_MS = 1200;
 
 const round = { lineCap: 'round', lineJoin: 'round' };
-const casingStyle = { ...round, lineColor: colors.surfaceWhite, lineWidth: 8.5 };
-const doneStyle = { ...round, lineColor: colors.mapRoutePassed, lineWidth: 5.5 };
-const aheadStyle = fraction => ({ ...round, lineColor: colors.mapRoute, lineWidth: 5.5, lineTrimOffset: [0, fraction] });
+const casingStyle = {
+  ...round,
+  lineColor: colors.surfaceWhite,
+  lineWidth: 8.5,
+};
+const doneStyle = {
+  ...round,
+  lineColor: colors.mapRoutePassed,
+  lineWidth: 5.5,
+};
+const aheadStyle = (fraction) => ({
+  ...round,
+  lineColor: colors.mapRoute,
+  lineWidth: 5.5,
+  lineTrimOffset: [0, fraction],
+});
 
-const busStyle = initial => ({
+const busStyle = (initial) => ({
   iconImage: 'bus',
   iconRotate: ['get', 'heading'],
   iconRotationAlignment: 'map',
   iconAllowOverlap: true,
   iconIgnorePlacement: true,
-  ...(initial ? {
-    textField: initial,
-    textSize: 12,
-    textColor: colors.surfaceWhite,
-    textOffset: [0, -3.85],
-    textRotationAlignment: 'viewport',
-    textAllowOverlap: true,
-    textIgnorePlacement: true,
-  } : {}),
+  ...(initial
+    ? {
+        textField: initial,
+        textSize: 12,
+        textColor: colors.surfaceWhite,
+        textOffset: [0, -3.85],
+        textRotationAlignment: 'viewport',
+        textAllowOverlap: true,
+        textIgnorePlacement: true,
+      }
+    : {}),
 });
 
 const ringTransition = { duration: PULSE_MS, delay: 0 };
@@ -50,10 +65,14 @@ const stopStyle = {
   circleRadius: ['case', ['==', ['get', 'kind'], 'child'], 9, 7],
   circleColor: [
     'case',
-    ['get', 'passed'], colors.mapRoutePassed,
-    ['==', ['get', 'kind'], 'start'], colors.mapStopStart,
-    ['==', ['get', 'kind'], 'destination'], colors.mapStopDestination,
-    ['==', ['get', 'kind'], 'child'], colors.primaryNavy,
+    ['get', 'passed'],
+    colors.mapRoutePassed,
+    ['==', ['get', 'kind'], 'start'],
+    colors.mapStopStart,
+    ['==', ['get', 'kind'], 'destination'],
+    colors.mapStopDestination,
+    ['==', ['get', 'kind'], 'child'],
+    colors.primaryNavy,
     colors.surfaceWhite,
   ],
   circleStrokeWidth: 2.5,
@@ -79,34 +98,60 @@ const pointShape = (coordinates, heading) => ({
   geometry: { type: 'Point', coordinates },
 });
 
-export default function LiveBus({ roadPath, stops, stopsShape, fix, cameraRef, initial, onPassedStops }) {
+export default function LiveBus({
+  roadPath,
+  stops,
+  stopsShape,
+  fix,
+  cameraRef,
+  initial,
+  onPassedStops,
+}) {
   const route = useMemo(() => createRoute(roadPath), [roadPath]);
   const trip = useMemo(() => createTripTracking(route, stops), [route, stops]);
 
-  const [firstPoint, setFirstPoint] = useState(null);
+  const [marker, setMarker] = useState(null);
   const [ringsOut, setRingsOut] = useState(false);
   const [finished, setFinished] = useState(false);
 
   const busRef = useRef(null);
+  const markerRef = useRef(null);
+  const committedRef = useRef(null);
   const aheadRef = useRef(null);
+  const fractionRef = useRef(0);
   const frameRef = useRef(0);
   const passedRef = useRef(0);
   const touchingRef = useRef(false);
   const zoomRef = useRef(FOLLOW_ZOOM);
-  const shownRef = useRef(false);
   const drawRef = useRef(() => {});
   const startFramesRef = useRef(() => {});
 
   function draw() {
     const position = trip.position;
     if (!position) return;
-    if (!shownRef.current) {
-      shownRef.current = true;
-      setFirstPoint(position);
+    const next = {
+      position: [position[0], position[1]],
+      heading: trip.heading,
+    };
+    const prev = markerRef.current;
+    markerRef.current = next;
+    const anchor = committedRef.current;
+    const jumped =
+      !anchor ||
+      Math.abs(anchor.position[0] - next.position[0]) > 0.00015 ||
+      Math.abs(anchor.position[1] - next.position[1]) > 0.00015;
+    if (jumped) {
+      committedRef.current = next;
+      setMarker(next);
     }
-
-    busRef.current?.setNativeProps({ shape: pointShape(position, trip.heading) });
-    aheadRef.current?.setNativeProps({ style: aheadStyle(trip.fraction) });
+    if (prev)
+      busRef.current?.setNativeProps({
+        shape: pointShape(next.position, next.heading),
+      });
+    fractionRef.current = trip.fraction;
+    aheadRef.current?.setNativeProps({
+      style: aheadStyle(fractionRef.current),
+    });
 
     if (trip.passedStops !== passedRef.current) {
       passedRef.current = trip.passedStops;
@@ -139,7 +184,7 @@ export default function LiveBus({ roadPath, stops, stopsShape, fix, cameraRef, i
 
   useEffect(() => {
     const unsubscribe = trip.subscribe(() => drawRef.current());
-    const appState = AppState.addEventListener('change', next => {
+    const appState = AppState.addEventListener('change', (next) => {
       if (next === 'active') trip.resync();
     });
     return () => {
@@ -155,10 +200,10 @@ export default function LiveBus({ roadPath, stops, stopsShape, fix, cameraRef, i
   }, [fix, trip]);
 
   useEffect(() => {
-    if (!firstPoint || finished) return undefined;
-    const timer = setInterval(() => setRingsOut(out => !out), PULSE_MS);
+    if (!marker || finished) return undefined;
+    const timer = setInterval(() => setRingsOut((out) => !out), PULSE_MS);
     return () => clearInterval(timer);
-  }, [firstPoint, finished]);
+  }, [marker, finished]);
 
   function handleCameraChanged(event) {
     const state = event.nativeEvent;
@@ -172,7 +217,12 @@ export default function LiveBus({ roadPath, stops, stopsShape, fix, cameraRef, i
     draw();
   }
 
-  const below = stopsShape ? 'stopDots' : (route.isUsable ? 'routeAhead' : undefined);
+  const shown = markerRef.current || marker;
+  const below = stopsShape
+    ? 'stopDots'
+    : route.isUsable
+    ? 'routeAhead'
+    : undefined;
 
   return (
     <>
@@ -186,25 +236,65 @@ export default function LiveBus({ roadPath, stops, stopsShape, fix, cameraRef, i
       <Mapbox.Images images={{ bus: busImage }} />
 
       {route.isUsable ? (
-        <Mapbox.ShapeSource id="route" lineMetrics shape={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route.points } }}>
+        <Mapbox.ShapeSource
+          id="route"
+          lineMetrics
+          shape={{
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'LineString', coordinates: route.points },
+          }}
+        >
           <Mapbox.LineLayer id="routeCasing" style={casingStyle} />
-          <Mapbox.LineLayer id="routeDone" aboveLayerID="routeCasing" style={doneStyle} />
-          <Mapbox.LineLayer id="routeAhead" ref={aheadRef} aboveLayerID="routeDone" style={aheadStyle(0)} />
+          <Mapbox.LineLayer
+            id="routeDone"
+            aboveLayerID="routeCasing"
+            style={doneStyle}
+          />
+          <Mapbox.LineLayer
+            id="routeAhead"
+            ref={aheadRef}
+            aboveLayerID="routeDone"
+            style={aheadStyle(fractionRef.current)}
+          />
         </Mapbox.ShapeSource>
       ) : null}
 
       {stopsShape ? (
         <Mapbox.ShapeSource id="stops" shape={stopsShape}>
-          <Mapbox.CircleLayer id="stopDots" aboveLayerID={route.isUsable ? 'routeAhead' : undefined} style={stopStyle} />
+          <Mapbox.CircleLayer
+            id="stopDots"
+            aboveLayerID={route.isUsable ? 'routeAhead' : undefined}
+            style={stopStyle}
+          />
         </Mapbox.ShapeSource>
       ) : null}
 
-      {firstPoint ? (
-        <Mapbox.ShapeSource id="bus" ref={busRef} shape={pointShape(firstPoint, trip.heading)}>
-          <Mapbox.CircleLayer key="ringA" id="ringA" aboveLayerID={below} style={ringStyle(ringsOut, !finished)} />
-          <Mapbox.CircleLayer key="ringB" id="ringB" style={ringStyle(!ringsOut, !finished)} />
-          {initial ? <Mapbox.CircleLayer key="badge" id="badge" style={badgeStyle} /> : null}
-          <Mapbox.SymbolLayer key="busIcon" id="busIcon" style={busStyle(initial)} />
+      {shown ? (
+        <Mapbox.ShapeSource
+          id="bus"
+          ref={busRef}
+          shape={pointShape(shown.position, shown.heading)}
+        >
+          <Mapbox.CircleLayer
+            key="ringA"
+            id="ringA"
+            aboveLayerID={below}
+            style={ringStyle(ringsOut, !finished)}
+          />
+          <Mapbox.CircleLayer
+            key="ringB"
+            id="ringB"
+            style={ringStyle(!ringsOut, !finished)}
+          />
+          {initial ? (
+            <Mapbox.CircleLayer key="badge" id="badge" style={badgeStyle} />
+          ) : null}
+          <Mapbox.SymbolLayer
+            key="busIcon"
+            id="busIcon"
+            style={busStyle(initial)}
+          />
         </Mapbox.ShapeSource>
       ) : null}
     </>

@@ -26,7 +26,11 @@ export default function ChildCard({ child, index, onPress }) {
         <AppText variant="bodySmall" style={styles.roll}>
           {t('rollNo')} {child.rollNo}
         </AppText>
-        <StatusBadge label="Bus Service Active" tone="success" style={styles.badge} />
+        <StatusBadge
+          label="Bus Service Active"
+          tone="success"
+          style={styles.badge}
+        />
       </View>
       <MaterialIcons name="chevron-right" size={22} color={colors.textMuted} />
     </Card>
@@ -63,4 +67,3 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
 });
-

@@ -6,7 +6,15 @@ import Card from '../../components/Card';
 import IconTile from '../../components/IconTile';
 import { colors, fonts } from '../../theme';
 
-export default function FeatureCard({ title, subtitle, Icon, iconBg, iconColor, onPress, fill = false }) {
+export default function FeatureCard({
+  title,
+  subtitle,
+  Icon,
+  iconBg,
+  iconColor,
+  onPress,
+  fill = false,
+}) {
   return (
     <Card onPress={onPress} style={[styles.card, fill && styles.fill]}>
       <IconTile bg={iconBg}>
@@ -20,7 +28,11 @@ export default function FeatureCard({ title, subtitle, Icon, iconBg, iconColor, 
       </AppText>
       <View style={fill ? styles.spacer : styles.gap} />
       <View style={styles.arrowRow}>
-        <MaterialIcons name="arrow-forward" size={15} color={colors.textSecondary} />
+        <MaterialIcons
+          name="arrow-forward"
+          size={15}
+          color={colors.textSecondary}
+        />
       </View>
     </Card>
   );
@@ -53,4 +65,3 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
 });
-

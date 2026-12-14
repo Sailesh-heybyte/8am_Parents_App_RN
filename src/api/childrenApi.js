@@ -1,4 +1,3 @@
-
 import client from './client';
 
 function toChild(item) {
@@ -39,7 +38,9 @@ function toRoute(data) {
 }
 
 export async function getChildRoute(studentId) {
-  const { data } = await client.get(`/api/v1/people/me/children/${studentId}/route`);
+  const { data } = await client.get(
+    `/api/v1/people/me/children/${studentId}/route`
+  );
   return toRoute(data);
 }
 
@@ -59,26 +60,41 @@ function toSettings(data) {
 }
 
 export async function getNotificationSettings(studentId) {
-  const { data } = await client.get(`/api/v1/people/me/children/${studentId}/notification-settings`);
+  const { data } = await client.get(
+    `/api/v1/people/me/children/${studentId}/notification-settings`
+  );
   return toSettings(data);
 }
 
-export async function updateNotificationSettings(studentId, { amLeadMinutes, pmLeadMinutes }) {
+export async function updateNotificationSettings(
+  studentId,
+  { amLeadMinutes, pmLeadMinutes }
+) {
   const body = {};
   if (amLeadMinutes != null) body.am_notify_lead_minutes = amLeadMinutes;
   if (pmLeadMinutes != null) body.pm_notify_lead_minutes = pmLeadMinutes;
   const { data } = await client.patch(
     `/api/v1/people/me/children/${studentId}/notification-settings`,
-    body,
+    body
   );
-  return data && data.am_notify_lead_minutes != null ? toSettings(data) : getNotificationSettings(studentId);
+  return data && data.am_notify_lead_minutes != null
+    ? toSettings(data)
+    : getNotificationSettings(studentId);
 }
 
-export async function updateHomeLocation(studentId, { latitude, longitude, address }) {
+export async function updateHomeLocation(
+  studentId,
+  { latitude, longitude, address }
+) {
   const { data } = await client.patch(
     `/api/v1/people/me/children/${studentId}/notification-settings`,
-    { home_latitude: latitude, home_longitude: longitude, home_address: address },
+    {
+      home_latitude: latitude,
+      home_longitude: longitude,
+      home_address: address,
+    }
   );
-  return data && data.home_latitude != null ? toSettings(data) : getNotificationSettings(studentId);
+  return data && data.home_latitude != null
+    ? toSettings(data)
+    : getNotificationSettings(studentId);
 }
-

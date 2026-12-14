@@ -1,17 +1,14 @@
-const RESET_CHARS = 1000000;
+const MAX_BUFFER = 1000000;
 
-function stripFieldValue(raw) {
+function fieldValue(line, colon) {
+  const raw = line.slice(colon + 1);
   return raw.startsWith(' ') ? raw.slice(1) : raw;
 }
 
-export function openSse(url, {
-  headers,
-  onOpen,
-  onEvent,
-  onActivity,
-  onClose,
-  onError,
-} = {}) {
+export function openSse(
+  url,
+  { headers, onOpen, onEvent, onActivity, onClose, onError } = {}
+) {
   const xhr = new XMLHttpRequest();
   let seen = 0;
   let buffer = '';
@@ -21,59 +18,64 @@ export function openSse(url, {
   let opened = false;
   let finished = false;
   let closedByUs = false;
+  let poll = null;
 
-  function resetEvent() {
+  function resetFrame() {
     eventName = '';
     dataLines = [];
   }
 
-  function dispatchEvent() {
+  function stopPoll() {
+    if (!poll) return;
+    clearInterval(poll);
+    poll = null;
+  }
+
+  function end(status) {
+    if (finished || closedByUs) return;
+    finished = true;
+    stopPoll();
+    onClose?.(status);
+    if (xhr.readyState !== 4) {
+      try {
+        xhr.abort();
+      } catch {}
+    }
+  }
+
+  function pushFrame() {
     if (dataLines.length === 0) {
-      resetEvent();
+      resetFrame();
       return;
     }
     const message = {
       event: eventName || 'message',
       data: dataLines.join('\n'),
     };
-    resetEvent();
+    resetFrame();
     onEvent?.(message);
   }
 
   function consumeLine(line) {
     if (line === '') {
-      dispatchEvent();
+      pushFrame();
       return;
     }
     if (line.startsWith(':')) return;
     const colon = line.indexOf(':');
     const field = colon === -1 ? line : line.slice(0, colon);
-    const value = colon === -1 ? '' : stripFieldValue(line.slice(colon + 1));
+    const value = colon === -1 ? '' : fieldValue(line, colon);
     if (field === 'event') eventName = value;
     else if (field === 'data') dataLines.push(value);
   }
 
-  function emitClose(status) {
-    if (finished || closedByUs) return;
-    finished = true;
-    onClose?.(status);
-    // Aborting a request that already reached DONE clears the error flag
-    // before XMLHttpRequest dispatches onerror. Only cut it off early.
-    if (!closedByUs && xhr.readyState !== 4) {
-      try {
-        xhr.abort();
-      } catch {
-        // The request is already finished.
-      }
-    }
-  }
-
-  function pump(forceActivity) {
+  function pump(fromProgress) {
     if (finished || closedByUs) return;
     if (httpStatus && httpStatus !== 200) {
-      if (forceActivity) onActivity?.();
+      if (fromProgress) onActivity?.();
       return;
     }
+
     let text = '';
     try {
       text = xhr.responseText || '';
@@ -83,13 +85,13 @@ export function openSse(url, {
     if (text.length < seen) {
       seen = 0;
       buffer = '';
-      resetEvent();
+      resetFrame();
     }
-    let received = false;
-    if (text.length > seen) {
+
+    const received = text.length > seen;
+    if (received) {
       buffer += text.slice(seen);
       seen = text.length;
-      received = true;
       const lines = buffer.split(/\r\n|\r|\n/);
       buffer = lines.pop() ?? '';
       for (let i = 0; i < lines.length; i += 1) {
@@ -98,11 +100,11 @@ export function openSse(url, {
       }
     }
     if (finished || closedByUs) return;
-    if (seen > RESET_CHARS) {
-      emitClose(200);
+    if (seen > MAX_BUFFER) {
+      end(200);
       return;
     }
-    if (forceActivity || received) onActivity?.();
+    if (fromProgress || received) onActivity?.();
   }
 
   xhr.open('GET', url);
@@ -115,10 +117,7 @@ export function openSse(url, {
   xhr.setRequestHeader('Accept', 'text/event-stream');
   xhr.setRequestHeader('Cache-Control', 'no-cache');
 
-  xhr.onprogress = () => {
-    pump(true);
-  };
-
+  xhr.onprogress = () => pump(true);
   xhr.onreadystatechange = () => {
     if (xhr.readyState === 2) {
       httpStatus = xhr.status;
@@ -133,26 +132,26 @@ export function openSse(url, {
       return;
     }
     if (xhr.readyState === 4 && !closedByUs && !finished) {
-      emitClose(httpStatus || xhr.status || 0);
+      pump(false);
+      end(httpStatus || xhr.status || 0);
     }
   };
-
   xhr.onerror = () => {
-    if (closedByUs) return;
+    if (closedByUs || finished) return;
     onError?.();
-    if (!finished) emitClose(httpStatus || 0);
+    end(httpStatus || 0);
   };
 
   xhr.send();
+  poll = setInterval(() => pump(false), 1000);
 
   return function close() {
+    stopPoll();
     if (closedByUs) return;
     closedByUs = true;
     finished = true;
     try {
       xhr.abort();
-    } catch {
-      // Already aborted.
-    }
+    } catch {}
   };
 }

@@ -188,7 +188,16 @@ export const colors = {
 };
 
 export const avatarColors = [
-  { color: palette.navy[700], background: withAlpha(palette.navy[700], 0x1f / 255) },
-  { color: palette.sage[600], background: withAlpha(palette.sage[600], 0x1f / 255) },
-  { color: palette.brown[600], background: withAlpha(palette.brown[600], 0x1f / 255) },
+  {
+    color: palette.navy[700],
+    background: withAlpha(palette.navy[700], 0x1f / 255),
+  },
+  {
+    color: palette.sage[600],
+    background: withAlpha(palette.sage[600], 0x1f / 255),
+  },
+  {
+    color: palette.brown[600],
+    background: withAlpha(palette.brown[600], 0x1f / 255),
+  },
 ];

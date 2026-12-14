@@ -26,7 +26,7 @@ export default function HomeHeader({ name, horizontalPadding }) {
       <Svg style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-            {GRADIENT.map(stop => (
+            {GRADIENT.map((stop) => (
               <Stop
                 key={stop.offset}
                 offset={stop.offset}

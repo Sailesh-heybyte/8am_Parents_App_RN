@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, ActivityIndicator, Animated, AppState, Pressable, RefreshControl, View, useWindowDimensions } from 'react-native';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  Animated,
+  AppState,
+  Pressable,
+  RefreshControl,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
@@ -12,7 +21,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSnackbar } from '../../context/SnackbarContext';
 import { getMe } from '../../api/authApi';
 import { getChildren } from '../../api/childrenApi';
-import { hasNotificationPermission, prepareNotifications, requestNotificationPermission } from '../../native/notifications';
+import {
+  hasNotificationPermission,
+  prepareNotifications,
+  requestNotificationPermission,
+} from '../../native/notifications';
 import { getParentName, saveParentName } from '../../native/storage';
 import { getErrorMessage } from '../../utils/errors';
 import { colors, fonts, radius } from '../../theme';
@@ -74,21 +87,22 @@ export default function HomeScreen({ navigation }) {
       bannerDismissed.current = false;
       prepareNotifications()
         .then(() => hasNotificationPermission())
-        .then(allowed => {
-          if (active && !bannerDismissed.current) setShowNotificationBanner(!allowed);
+        .then((allowed) => {
+          if (active && !bannerDismissed.current)
+            setShowNotificationBanner(!allowed);
         })
         .catch(() => {});
       return () => {
         active = false;
       };
-    }, []),
+    }, [])
   );
 
   useEffect(() => {
-    const sub = AppState.addEventListener('change', next => {
+    const sub = AppState.addEventListener('change', (next) => {
       if (next !== 'active') return;
       hasNotificationPermission()
-        .then(allowed => {
+        .then((allowed) => {
           if (allowed) setShowNotificationBanner(false);
         })
         .catch(() => {});
@@ -120,13 +134,13 @@ export default function HomeScreen({ navigation }) {
   }
 
   useEffect(() => {
-    getParentName().then(saved => {
+    getParentName().then((saved) => {
       if (saved) {
-        setName(current => current || saved);
+        setName((current) => current || saved);
       }
     });
     getMe()
-      .then(me => {
+      .then((me) => {
         setName(me.fullName);
         saveParentName(me.fullName);
       })
@@ -142,7 +156,9 @@ export default function HomeScreen({ navigation }) {
 
   function renderEmpty() {
     if (loading) {
-      return <ActivityIndicator color={colors.primaryNavy} style={styles.loader} />;
+      return (
+        <ActivityIndicator color={colors.primaryNavy} style={styles.loader} />
+      );
     }
     return (
       <View style={padding}>
@@ -161,22 +177,27 @@ export default function HomeScreen({ navigation }) {
     <View style={styles.screen}>
       <Animated.FlatList
         data={error ? [] : children}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => (
           <View style={padding}>
             <ChildCard
               child={item}
               index={index}
-              onPress={() => navigation.navigate('ChildDetails', { child: item })}
+              onPress={() =>
+                navigation.navigate('ChildDetails', { child: item })
+              }
             />
           </View>
         )}
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={renderEmpty}
         contentContainerStyle={{ paddingBottom: 36 + insets.bottom }}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-        })}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          {
+            useNativeDriver: true,
+          }
+        )}
         scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
@@ -188,7 +209,10 @@ export default function HomeScreen({ navigation }) {
         }
         ListHeaderComponent={
           <View>
-            <HomeHeader name={name} horizontalPadding={padding.paddingHorizontal} />
+            <HomeHeader
+              name={name}
+              horizontalPadding={padding.paddingHorizontal}
+            />
             {showNotificationBanner && (
               <View style={[styles.bannerWrap, padding]}>
                 <NotificationBanner
@@ -226,7 +250,11 @@ export default function HomeScreen({ navigation }) {
               <AppText variant="heading2" style={styles.sectionTitle}>
                 {t('myChildrenTitle')}
               </AppText>
-              <StatusBadge label={`${children.length}`} tone="neutral" style={styles.countBadge} />
+              <StatusBadge
+                label={`${children.length}`}
+                tone="neutral"
+                style={styles.countBadge}
+              />
             </View>
           </View>
         }
@@ -252,12 +280,24 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function NotificationBanner({ title, body, enableLabel, notNowLabel, enabling, onEnable, onDismiss }) {
+function NotificationBanner({
+  title,
+  body,
+  enableLabel,
+  notNowLabel,
+  enabling,
+  onEnable,
+  onDismiss,
+}) {
   return (
     <Card>
       <View style={styles.bannerTop}>
         <View style={styles.bannerIcon}>
-          <MaterialIcons name="notifications-active" size={20} color={colors.primaryNavy} />
+          <MaterialIcons
+            name="notifications-active"
+            size={20}
+            color={colors.primaryNavy}
+          />
         </View>
         <View style={styles.bannerCopy}>
           <AppText variant="heading3" style={styles.bannerTitle}>
@@ -281,10 +321,17 @@ function NotificationBanner({ title, body, enableLabel, notNowLabel, enabling, o
           onPress={onEnable}
           disabled={enabling}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.enableButton, pressed && styles.enablePressed]}
+          style={({ pressed }) => [
+            styles.enableButton,
+            pressed && styles.enablePressed,
+          ]}
         >
           {enabling ? (
-            <ActivityIndicator size="small" color={colors.surfaceWhite} style={styles.enableSpinner} />
+            <ActivityIndicator
+              size="small"
+              color={colors.surfaceWhite}
+              style={styles.enableSpinner}
+            />
           ) : (
             <AppText variant="buttonSmall">{enableLabel}</AppText>
           )}

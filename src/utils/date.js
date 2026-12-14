@@ -1,4 +1,17 @@
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function parseDate(dateStr) {
@@ -10,7 +23,9 @@ export function parseDate(dateStr) {
 export function formatDate(dateStr) {
   const date = parseDate(dateStr);
   if (!date) return dateStr;
-  return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${
+    MONTHS[date.getMonth()]
+  } ${date.getFullYear()}`;
 }
 
 export function isAfterToday(dateStr) {
@@ -35,7 +50,11 @@ export function addDays(date, days) {
 }
 
 export function isSameDay(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
 }
 
 export function formatClock(isoString) {
@@ -53,5 +72,7 @@ export function formatDateTime(isoString) {
   if (Number.isNaN(date.getTime())) return '';
   const time = formatClock(isoString);
   if (!time) return '';
-  return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()} • ${time}`;
+  return `${
+    MONTHS[date.getMonth()]
+  } ${date.getDate()}, ${date.getFullYear()} • ${time}`;
 }

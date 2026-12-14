@@ -8,7 +8,9 @@ export async function getDeviceId() {
     if (saved) return saved;
   } catch {}
 
-  const id = `android-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const id = `android-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
   try {
     await AsyncStorage.setItem(DEVICE_ID_KEY, id);
   } catch {}

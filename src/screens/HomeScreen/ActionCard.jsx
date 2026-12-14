@@ -6,14 +6,25 @@ import Card from '../../components/Card';
 import IconTile from '../../components/IconTile';
 import { colors, fonts } from '../../theme';
 
-export default function ActionCard({ title, subtitle, icon, iconBg, iconColor, onPress }) {
+export default function ActionCard({
+  title,
+  subtitle,
+  icon,
+  iconBg,
+  iconColor,
+  onPress,
+}) {
   return (
     <Card onPress={onPress} style={styles.card}>
       <View style={styles.topRow}>
         <IconTile bg={iconBg}>
           <MaterialIcons name={icon} size={20} color={iconColor} />
         </IconTile>
-        <MaterialIcons name="arrow-forward" size={15} color={colors.textSecondary} />
+        <MaterialIcons
+          name="arrow-forward"
+          size={15}
+          color={colors.textSecondary}
+        />
       </View>
       <AppText variant="heading3" numberOfLines={1} style={styles.title}>
         {title}
@@ -44,4 +55,3 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 });
-

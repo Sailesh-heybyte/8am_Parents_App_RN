@@ -8,4 +8,3 @@ export const shadows = {
   card: { boxShadow: `0px 2px 4px ${colors.shadowCard}` },
   sheet: { boxShadow: `0px -4px 16px ${colors.shadowSheet}` },
 };
-

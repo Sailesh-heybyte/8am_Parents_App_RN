@@ -1,11 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, ActivityIndicator, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { GraduationCapIcon, HouseIcon } from 'phosphor-react-native';
 import AppText from '../../components/AppText';
 import ErrorState from '../../components/ErrorState';
 import ScreenHeader from '../../components/ScreenHeader';
-import { getNotificationSettings, updateNotificationSettings } from '../../api/childrenApi';
+import {
+  getNotificationSettings,
+  updateNotificationSettings,
+} from '../../api/childrenApi';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSnackbar } from '../../context/SnackbarContext';
 import { getErrorMessage } from '../../utils/errors';
@@ -54,7 +67,9 @@ export default function AlertSettingsScreen({ navigation, route }) {
     setSettings({ ...settings, [key]: minutes });
     setIsSaving(true);
     try {
-      const saved = await updateNotificationSettings(child.id, { [key]: minutes });
+      const saved = await updateNotificationSettings(child.id, {
+        [key]: minutes,
+      });
       setSettings(saved);
       showSnackbar('Alert settings updated successfully', 'success');
     } catch (e) {
@@ -74,7 +89,12 @@ export default function AlertSettingsScreen({ navigation, route }) {
           onBack={() => navigation.goBack()}
           right={
             <View style={styles.pill}>
-              <AppText variant="heading3" color={colors.primaryNavy} numberOfLines={1} style={styles.pillText}>
+              <AppText
+                variant="heading3"
+                color={colors.primaryNavy}
+                numberOfLines={1}
+                style={styles.pillText}
+              >
                 {child.name}
               </AppText>
             </View>
@@ -90,11 +110,19 @@ export default function AlertSettingsScreen({ navigation, route }) {
           </AppText>
         </View>
       ) : error && !settings ? (
-        <ErrorState title="Failed to load alert settings" message={error} onRetry={load} />
+        <ErrorState
+          title="Failed to load alert settings"
+          message={error}
+          onRetry={load}
+        />
       ) : (
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={[styles.content, padding, { paddingBottom: 32 + insets.bottom }]}
+          contentContainerStyle={[
+            styles.content,
+            padding,
+            { paddingBottom: 32 + insets.bottom },
+          ]}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -104,7 +132,13 @@ export default function AlertSettingsScreen({ navigation, route }) {
           }
         >
           <LeadTimeCard
-            icon={<GraduationCapIcon weight="bold" size={24} color={colors.infoBlue} />}
+            icon={
+              <GraduationCapIcon
+                weight="bold"
+                size={24}
+                color={colors.infoBlue}
+              />
+            }
             iconBg={colors.infoBlueBg}
             iconColor={colors.infoBlue}
             title={t('toSchoolTitle')}
@@ -114,7 +148,9 @@ export default function AlertSettingsScreen({ navigation, route }) {
             onPress={() => setEditing('am')}
           />
           <LeadTimeCard
-            icon={<HouseIcon weight="fill" size={24} color={colors.busYellowText} />}
+            icon={
+              <HouseIcon weight="fill" size={24} color={colors.busYellowText} />
+            }
             iconBg={colors.busYellowLight}
             iconColor={colors.busYellowText}
             title={t('toHomeTitle')}
@@ -129,9 +165,16 @@ export default function AlertSettingsScreen({ navigation, route }) {
       <LeadTimeSheet
         visible={!!editing}
         titleKey={editing === 'am' ? 'toSchoolTitle' : 'toHomeTitle'}
-        value={editing === 'am' ? settings?.amLeadMinutes : settings?.pmLeadMinutes}
+        value={
+          editing === 'am' ? settings?.amLeadMinutes : settings?.pmLeadMinutes
+        }
         onClose={() => setEditing(null)}
-        onSelect={minutes => changeLead(editing === 'am' ? 'amLeadMinutes' : 'pmLeadMinutes', minutes)}
+        onSelect={(minutes) =>
+          changeLead(
+            editing === 'am' ? 'amLeadMinutes' : 'pmLeadMinutes',
+            minutes
+          )
+        }
       />
     </SafeAreaView>
   );

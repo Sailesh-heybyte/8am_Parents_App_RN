@@ -8,9 +8,24 @@ import { formatDate, isAfterToday } from '../../utils/date';
 import { colors, radius } from '../../theme';
 
 export const DIRECTIONS = {
-  AM_PICKUP: { labelKey: 'morningPickup', icon: 'wb-sunny', fg: colors.busYellowText, bg: colors.busYellowLight },
-  PM_DROP: { labelKey: 'eveningDrop', icon: 'nightlight-round', fg: colors.eveningPurple, bg: colors.eveningPurpleBg },
-  BOTH: { label: 'Full Day (Pickup & Drop)', icon: 'all-inclusive', fg: colors.textPrimary, bg: colors.neutralBadgeBg },
+  AM_PICKUP: {
+    labelKey: 'morningPickup',
+    icon: 'wb-sunny',
+    fg: colors.busYellowText,
+    bg: colors.busYellowLight,
+  },
+  PM_DROP: {
+    labelKey: 'eveningDrop',
+    icon: 'nightlight-round',
+    fg: colors.eveningPurple,
+    bg: colors.eveningPurpleBg,
+  },
+  BOTH: {
+    label: 'Full Day (Pickup & Drop)',
+    icon: 'all-inclusive',
+    fg: colors.textPrimary,
+    bg: colors.neutralBadgeBg,
+  },
 };
 
 export default function AbsenceCard({ absence, onPress, onCancel }) {
@@ -29,9 +44,22 @@ export default function AbsenceCard({ absence, onPress, onCancel }) {
           </AppText>
         </View>
         {canCancel && (
-          <Pressable onPress={onCancel} hitSlop={6} accessibilityRole="button" style={[styles.pill, styles.cancel]}>
-            <MaterialIcons name="delete-outline" size={13} color={colors.errorRed} />
-            <AppText variant="badge" color={colors.errorRed} style={styles.pillText}>
+          <Pressable
+            onPress={onCancel}
+            hitSlop={6}
+            accessibilityRole="button"
+            style={[styles.pill, styles.cancel]}
+          >
+            <MaterialIcons
+              name="delete-outline"
+              size={13}
+              color={colors.errorRed}
+            />
+            <AppText
+              variant="badge"
+              color={colors.errorRed}
+              style={styles.pillText}
+            >
               Cancel
             </AppText>
           </Pressable>
@@ -39,14 +67,26 @@ export default function AbsenceCard({ absence, onPress, onCancel }) {
       </View>
 
       <View style={styles.dateRow}>
-        <MaterialIcons name="calendar-today" size={15} color={colors.primaryNavy} />
+        <MaterialIcons
+          name="calendar-today"
+          size={15}
+          color={colors.primaryNavy}
+        />
         <AppText variant="heading3">{formatDate(absence.date)}</AppText>
       </View>
 
       {hasReason && (
         <View style={styles.reasonBox}>
-          <MaterialIcons name="chat-bubble-outline" size={13} color={colors.textSecondary} />
-          <AppText variant="bodySmall" color={colors.textPrimary} style={styles.reason}>
+          <MaterialIcons
+            name="chat-bubble-outline"
+            size={13}
+            color={colors.textSecondary}
+          />
+          <AppText
+            variant="bodySmall"
+            color={colors.textPrimary}
+            style={styles.reason}
+          >
             {absence.reason}
           </AppText>
         </View>
@@ -63,11 +103,27 @@ export default function AbsenceCard({ absence, onPress, onCancel }) {
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.sm,
+  },
   pillText: { fontSize: 11 },
   cancel: { backgroundColor: colors.errorRedBg },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
   reasonBox: {
     flexDirection: 'row',
     gap: 6,
@@ -79,7 +135,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   reason: { flex: 1, fontSize: 12 },
-  editRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 4, marginTop: 6 },
+  editRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 6,
+  },
   editText: { fontSize: 10.5 },
 });
-

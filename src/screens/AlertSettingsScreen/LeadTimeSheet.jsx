@@ -9,21 +9,35 @@ import { colors, fonts } from '../../theme';
 
 const OPTIONS = [5, 10, 15, 20, 25, 30];
 
-export default function LeadTimeSheet({ visible, titleKey, value, onSelect, onClose }) {
+export default function LeadTimeSheet({
+  visible,
+  titleKey,
+  value,
+  onSelect,
+  onClose,
+}) {
   const { t } = useLanguage();
   const { width } = useWindowDimensions();
   const bleed = width < 380 ? styles.bleedNarrow : styles.bleedWide;
 
   return (
     <BottomSheet visible={visible} onClose={onClose}>
-      <AppText variant="heading3" color={colors.textPrimary} style={styles.title}>
+      <AppText
+        variant="heading3"
+        color={colors.textPrimary}
+        style={styles.title}
+      >
         {`${t(titleKey)} - ${t('notificationRadius')}`}
       </AppText>
-      <AppText variant="label" color={colors.textSecondary} style={styles.subtitle}>
+      <AppText
+        variant="label"
+        color={colors.textSecondary}
+        style={styles.subtitle}
+      >
         Choose lead time before bus arrives at stop
       </AppText>
       <View style={[styles.divider, bleed]} />
-      {OPTIONS.map(minutes => {
+      {OPTIONS.map((minutes) => {
         const selected = minutes === value;
         return (
           <Pressable
@@ -55,7 +69,13 @@ export default function LeadTimeSheet({ visible, titleKey, value, onSelect, onCl
                 {t('minutesAway', { minutes })}
               </AppText>
             </View>
-            {selected ? <MaterialIcons name="check-circle" size={20} color={colors.primaryNavy} /> : null}
+            {selected ? (
+              <MaterialIcons
+                name="check-circle"
+                size={20}
+                color={colors.primaryNavy}
+              />
+            ) : null}
           </Pressable>
         );
       })}

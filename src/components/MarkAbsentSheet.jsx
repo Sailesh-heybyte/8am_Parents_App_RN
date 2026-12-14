@@ -5,7 +5,15 @@ import { markAbsent } from '../api/absencesApi';
 import { getErrorMessage } from '../utils/errors';
 import { useSnackbar } from '../context/SnackbarContext';
 
-export default function MarkAbsentSheet({ child, existing, absences, visible, onClose, onSaved, onCancelAbsence }) {
+export default function MarkAbsentSheet({
+  child,
+  existing,
+  absences,
+  visible,
+  onClose,
+  onSaved,
+  onCancelAbsence,
+}) {
   const showSnackbar = useSnackbar();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -26,7 +34,9 @@ export default function MarkAbsentSheet({ child, existing, absences, visible, on
       handleClose();
       showSnackbar('Absence recorded successfully.', 'success');
     } catch (e) {
-      setError(getErrorMessage(e, "Couldn't update the absence. Please try again."));
+      setError(
+        getErrorMessage(e, "Couldn't update the absence. Please try again.")
+      );
     } finally {
       setSaving(false);
     }

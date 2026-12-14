@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import Snackbar from '../components/Snackbar';
 
 const SnackbarContext = createContext(() => {});
@@ -18,7 +25,9 @@ export function SnackbarProvider({ children }) {
   return (
     <SnackbarContext.Provider value={showSnackbar}>
       {children}
-      {snack && <Snackbar key={snack.id} message={snack.message} type={snack.type} />}
+      {snack && (
+        <Snackbar key={snack.id} message={snack.message} type={snack.type} />
+      )}
     </SnackbarContext.Provider>
   );
 }
@@ -26,4 +35,3 @@ export function SnackbarProvider({ children }) {
 export function useSnackbar() {
   return useContext(SnackbarContext);
 }
-

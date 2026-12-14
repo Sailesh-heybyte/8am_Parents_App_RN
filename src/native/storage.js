@@ -36,4 +36,3 @@ export async function saveLanguage(code) {
     await AsyncStorage.setItem(LANGUAGE_KEY, code);
   } catch {}
 }
-

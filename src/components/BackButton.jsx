@@ -12,7 +12,11 @@ export default function BackButton({ onPress, style }) {
       accessibilityLabel="Go back"
       style={({ pressed }) => [styles.button, pressed && styles.pressed, style]}
     >
-      <MaterialIcons name="arrow-back-ios-new" size={18} color={colors.textPrimary} />
+      <MaterialIcons
+        name="arrow-back-ios-new"
+        size={18}
+        color={colors.textPrimary}
+      />
     </Pressable>
   );
 }
@@ -33,4 +37,3 @@ const styles = StyleSheet.create({
     backgroundColor: colors.inputFill,
   },
 });
-

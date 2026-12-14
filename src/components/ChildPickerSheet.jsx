@@ -27,10 +27,12 @@ export default function ChildPickerSheet({
           label={noneLabel}
           selected={hasSelection && selectedId == null}
           onPress={() => onSelect(null)}
-          avatar={<MaterialIcons name="groups" size={20} color={colors.primaryNavy} />}
+          avatar={
+            <MaterialIcons name="groups" size={20} color={colors.primaryNavy} />
+          }
         />
       ) : null}
-      {childList.map(child => (
+      {childList.map((child) => (
         <PickerRow
           key={child.id}
           label={child.name}
@@ -48,11 +50,17 @@ function PickerRow({ label, stop, selected, onPress, avatar }) {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        selected && styles.selected,
+        pressed && styles.pressed,
+      ]}
     >
       <View style={styles.avatar}>
         {avatar || (
-          <AppText style={styles.initial}>{label ? label[0].toUpperCase() : 'S'}</AppText>
+          <AppText style={styles.initial}>
+            {label ? label[0].toUpperCase() : 'S'}
+          </AppText>
         )}
       </View>
       {stop ? (
@@ -60,7 +68,12 @@ function PickerRow({ label, stop, selected, onPress, avatar }) {
           <AppText variant="heading3" numberOfLines={1}>
             {label}
           </AppText>
-          <AppText variant="label" color={colors.textSecondary} numberOfLines={1} style={styles.stop}>
+          <AppText
+            variant="label"
+            color={colors.textSecondary}
+            numberOfLines={1}
+            style={styles.stop}
+          >
             {stop}
           </AppText>
         </View>

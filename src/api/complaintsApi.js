@@ -1,6 +1,10 @@
 import client from './client';
 
-const STATUS = { in_progress: 'in_progress', inprogress: 'in_progress', resolved: 'resolved' };
+const STATUS = {
+  in_progress: 'in_progress',
+  inprogress: 'in_progress',
+  resolved: 'resolved',
+};
 
 function toComplaint(item) {
   return {
@@ -20,7 +24,12 @@ export async function getMyComplaints() {
   return Array.isArray(data) ? data.map(toComplaint) : [];
 }
 
-export async function createComplaint({ subject, description, category, studentId }) {
+export async function createComplaint({
+  subject,
+  description,
+  category,
+  studentId,
+}) {
   const body = { subject, description };
   if (category) body.category = category;
   if (studentId) body.student_id = studentId;

@@ -28,7 +28,13 @@ export default function ConfirmDialog({
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
           <View style={styles.titleRow}>
-            {icon && <View style={[styles.iconCircle, destructive && styles.iconDanger]}>{icon}</View>}
+            {icon && (
+              <View
+                style={[styles.iconCircle, destructive && styles.iconDanger]}
+              >
+                {icon}
+              </View>
+            )}
             <AppText variant="heading2" style={styles.title}>
               {title}
             </AppText>
@@ -37,7 +43,12 @@ export default function ConfirmDialog({
             {message}
           </AppText>
           <View style={styles.actions}>
-            <Pressable onPress={onCancel} disabled={loading} hitSlop={6} style={styles.cancelButton}>
+            <Pressable
+              onPress={onCancel}
+              disabled={loading}
+              hitSlop={6}
+              style={styles.cancelButton}
+            >
               <AppText variant="bodySmall" style={styles.cancelText}>
                 {cancelLabel}
               </AppText>
@@ -81,9 +92,20 @@ const styles = StyleSheet.create({
   iconDanger: { backgroundColor: colors.errorRedBg },
   title: { flex: 1, fontFamily: fonts.bold },
   message: { fontSize: 13.5, lineHeight: 19.5, marginTop: 14 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 20 },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 20,
+  },
   cancelButton: { paddingHorizontal: 12, paddingVertical: 10 },
   cancelText: { fontFamily: fonts.semiBold },
-  confirm: { width: 'auto', height: 42, paddingHorizontal: 16, borderRadius: radius.md },
+  confirm: {
+    width: 'auto',
+    height: 42,
+    paddingHorizontal: 16,
+    borderRadius: radius.md,
+  },
   confirmDanger: { backgroundColor: colors.errorRed },
 });

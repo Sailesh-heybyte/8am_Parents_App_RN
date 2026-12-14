@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { StyleSheet, Image, ScrollView, View, useWindowDimensions } from 'react-native';
+import {
+  StyleSheet,
+  Image,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import AppText from '../../components/AppText';
@@ -38,7 +44,10 @@ export default function LoginScreen() {
       setOtpSent(true);
       showSnackbar(t('mockOtpSent'));
     } catch (error) {
-      showSnackbar(getErrorMessage(error, 'Failed to send OTP. Please check the number.'), 'error');
+      showSnackbar(
+        getErrorMessage(error, 'Failed to send OTP. Please check the number.'),
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -74,7 +83,10 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingHorizontal: width < 380 ? 16 : 20 }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingHorizontal: width < 380 ? 16 : 20 },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.languageRow}>
@@ -82,7 +94,11 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.logoBox}>
-          <Image source={logo} style={styles.logo} accessibilityLabel="8AM Parents" />
+          <Image
+            source={logo}
+            style={styles.logo}
+            accessibilityLabel="8AM Parents"
+          />
         </View>
 
         <AppText variant="greeting" style={styles.welcome}>
@@ -109,7 +125,7 @@ export default function LoginScreen() {
             autoComplete="tel"
             maxLength={10}
             value={phone}
-            onChangeText={text => setPhone(text.replace(/[^0-9]/g, ''))}
+            onChangeText={(text) => setPhone(text.replace(/[^0-9]/g, ''))}
             editable={!otpSent}
             labelBackground={colors.surfaceWhite}
           />
@@ -122,7 +138,7 @@ export default function LoginScreen() {
               autoComplete="sms-otp"
               maxLength={6}
               value={otp}
-              onChangeText={text => setOtp(text.replace(/[^0-9]/g, ''))}
+              onChangeText={(text) => setOtp(text.replace(/[^0-9]/g, ''))}
               labelBackground={colors.surfaceWhite}
               style={styles.otpInput}
             />
@@ -137,7 +153,11 @@ export default function LoginScreen() {
 
           {otpSent && (
             <View style={styles.linksRow}>
-              <AppText variant="bodySmall" style={styles.changeNumber} onPress={handleChangeNumber}>
+              <AppText
+                variant="bodySmall"
+                style={styles.changeNumber}
+                onPress={handleChangeNumber}
+              >
                 Change number
               </AppText>
               <AppText
@@ -152,9 +172,14 @@ export default function LoginScreen() {
         </Card>
 
         <View style={styles.footer}>
-          <MaterialIcons name="verified-user" size={18} color={colors.textSecondary} />
+          <MaterialIcons
+            name="verified-user"
+            size={18}
+            color={colors.textSecondary}
+          />
           <AppText variant="bodySmall" style={styles.footerText}>
-            Authorized parent portal for verified student route tracking & school updates.
+            Authorized parent portal for verified student route tracking &
+            school updates.
           </AppText>
         </View>
       </ScrollView>

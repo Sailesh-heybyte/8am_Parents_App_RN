@@ -20,7 +20,11 @@ export default function BottomSheet({ visible, onClose, children }) {
   useEffect(() => {
     if (visible) {
       translateY.setValue(height);
-      Animated.timing(translateY, { toValue: 0, duration: 250, useNativeDriver: true }).start();
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 250,
+        useNativeDriver: true,
+      }).start();
     }
   }, [visible, height, translateY]);
 
@@ -34,7 +38,11 @@ export default function BottomSheet({ visible, onClose, children }) {
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView behavior="padding" style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable
+          style={styles.backdrop}
+          onPress={onClose}
+          accessibilityLabel="Close"
+        />
         <Animated.View
           style={[
             styles.sheet,
@@ -47,7 +55,10 @@ export default function BottomSheet({ visible, onClose, children }) {
           ]}
         >
           <View style={styles.handle} />
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             {children}
           </ScrollView>
         </Animated.View>
@@ -83,4 +94,3 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
 });
-

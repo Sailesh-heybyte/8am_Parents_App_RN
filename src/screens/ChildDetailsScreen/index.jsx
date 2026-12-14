@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, ActivityIndicator, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import {
@@ -27,14 +34,19 @@ import AbsenceCard from './AbsenceCard';
 import NoAbsencesCard from './NoAbsencesCard';
 import { colors, fonts, radius, shadows } from '../../theme';
 
-const SHORT_NAMES = { AM_PICKUP: 'AM Pickup', PM_DROP: 'PM Drop', BOTH: 'Full Day' };
+const SHORT_NAMES = {
+  AM_PICKUP: 'AM Pickup',
+  PM_DROP: 'PM Drop',
+  BOTH: 'Full Day',
+};
 
 export default function ChildDetailsScreen({ navigation, route }) {
   const { child } = route.params;
   const { width } = useWindowDimensions();
   const stop = child.stopName || child.routeName;
   const initial = child.name ? child.name[0].toUpperCase() : 'S';
-  const homeLocationSet = child.homeLatitude != null && child.homeLongitude != null;
+  const homeLocationSet =
+    child.homeLatitude != null && child.homeLongitude != null;
   const { t } = useLanguage();
   const showSnackbar = useSnackbar();
   const [absences, setAbsences] = useState([]);
@@ -80,7 +92,10 @@ export default function ChildDetailsScreen({ navigation, route }) {
       showSnackbar('Absence cancelled successfully.', 'success');
     } catch (e) {
       setCancelTarget(null);
-      showSnackbar(getErrorMessage(e, "Couldn't update the absence. Please try again."), 'error');
+      showSnackbar(
+        getErrorMessage(e, "Couldn't update the absence. Please try again."),
+        'error'
+      );
     } finally {
       setCancelling(false);
     }
@@ -88,12 +103,21 @@ export default function ChildDetailsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: width < 380 ? 16 : 20 }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingHorizontal: width < 380 ? 16 : 20 },
+        ]}
+      >
         <View style={styles.headerRow}>
           <BackButton onPress={() => navigation.goBack()} />
           {stop !== '' && (
             <View style={styles.routePill}>
-              <MaterialIcons name="school" size={15} color={colors.textSecondary} />
+              <MaterialIcons
+                name="school"
+                size={15}
+                color={colors.textSecondary}
+              />
               <AppText variant="bodySmall" style={styles.routeText}>
                 {child.routeName || stop}
               </AppText>
@@ -110,15 +134,27 @@ export default function ChildDetailsScreen({ navigation, route }) {
               {child.name}
             </AppText>
             <View style={styles.badges}>
-              <StatusBadge label={`${t('rollNo')} ${child.rollNo}`} tone="neutral" />
-              {stop !== '' && <StatusBadge label={`Stop ${stop}`} tone="success" />}
+              <StatusBadge
+                label={`${t('rollNo')} ${child.rollNo}`}
+                tone="neutral"
+              />
+              {stop !== '' && (
+                <StatusBadge label={`Stop ${stop}`} tone="success" />
+              )}
             </View>
           </View>
         </Card>
 
-        <Card onPress={() => navigation.navigate('TrackBus', { child })} style={styles.trackingCard}>
+        <Card
+          onPress={() => navigation.navigate('TrackBus', { child })}
+          style={styles.trackingCard}
+        >
           <IconTile size={48} bg={colors.busYellowLight} style={styles.busTile}>
-            <MaterialIcons name="directions-bus" size={24} color={colors.busYellowText} />
+            <MaterialIcons
+              name="directions-bus"
+              size={24}
+              color={colors.busYellowText}
+            />
           </IconTile>
           <View style={styles.trackingInfo}>
             <View style={styles.trackingTitleRow}>
@@ -127,11 +163,19 @@ export default function ChildDetailsScreen({ navigation, route }) {
               </AppText>
               <View style={styles.liveDot} />
             </View>
-            <AppText variant="bodySmall" numberOfLines={2} style={styles.trackingDesc}>
+            <AppText
+              variant="bodySmall"
+              numberOfLines={2}
+              style={styles.trackingDesc}
+            >
               {t('busTrackingDesc')}
             </AppText>
           </View>
-          <MaterialIcons name="chevron-right" size={22} color={colors.textSecondary} />
+          <MaterialIcons
+            name="chevron-right"
+            size={22}
+            color={colors.textSecondary}
+          />
         </Card>
 
         <AppText variant="heading2" style={styles.sectionTitle}>
@@ -167,7 +211,9 @@ export default function ChildDetailsScreen({ navigation, route }) {
             Icon={ChatIcon}
             iconBg={colors.neutralBadgeBg}
             iconColor={colors.primaryNavy}
-            onPress={() => navigation.navigate('Complaints', { studentId: child.id })}
+            onPress={() =>
+              navigation.navigate('Complaints', { studentId: child.id })
+            }
           />
           <FeatureCard
             fill
@@ -199,7 +245,11 @@ export default function ChildDetailsScreen({ navigation, route }) {
           />
           <FeatureCard
             title={t('homeLocation')}
-            subtitle={homeLocationSet ? t('homeLocationSetLabel') : t('homeLocationNotSet')}
+            subtitle={
+              homeLocationSet
+                ? t('homeLocationSetLabel')
+                : t('homeLocationNotSet')
+            }
             Icon={HouseIcon}
             iconBg={colors.busYellowLight}
             iconColor={colors.busYellowText}
@@ -211,7 +261,12 @@ export default function ChildDetailsScreen({ navigation, route }) {
           <AppText variant="heading2" style={styles.absencesTitle}>
             {t('plannedAbsences')}
           </AppText>
-          <Pressable onPress={openAbsentSheet} hitSlop={6} accessibilityRole="button" style={styles.markLink}>
+          <Pressable
+            onPress={openAbsentSheet}
+            hitSlop={6}
+            accessibilityRole="button"
+            style={styles.markLink}
+          >
             <MaterialIcons name="add" size={16} color={colors.primaryNavy} />
             <AppText variant="bodySmall" style={styles.markLinkText}>
               {t('markAbsent')}
@@ -220,12 +275,18 @@ export default function ChildDetailsScreen({ navigation, route }) {
         </View>
 
         {absencesLoading ? (
-          <ActivityIndicator color={colors.primaryNavy} style={styles.absencesLoader} />
+          <ActivityIndicator
+            color={colors.primaryNavy}
+            style={styles.absencesLoader}
+          />
         ) : absences.length === 0 ? (
-          <NoAbsencesCard childName={child.name} onMarkPress={openAbsentSheet} />
+          <NoAbsencesCard
+            childName={child.name}
+            onMarkPress={openAbsentSheet}
+          />
         ) : (
           <View style={styles.stack}>
-            {absences.map(absence => (
+            {absences.map((absence) => (
               <AbsenceCard
                 key={absence.id}
                 absence={absence}
@@ -251,10 +312,18 @@ export default function ChildDetailsScreen({ navigation, route }) {
         title="Cancel Absence?"
         message={
           cancelTarget
-            ? `Are you sure you want to cancel the marked absence for ${cancelTarget.date} (${SHORT_NAMES[cancelTarget.direction] || 'Full Day'})?`
+            ? `Are you sure you want to cancel the marked absence for ${
+                cancelTarget.date
+              } (${SHORT_NAMES[cancelTarget.direction] || 'Full Day'})?`
             : ''
         }
-        icon={<MaterialIcons name="delete-outline" size={20} color={colors.errorRed} />}
+        icon={
+          <MaterialIcons
+            name="delete-outline"
+            size={20}
+            color={colors.errorRed}
+          />
+        }
         cancelLabel="Keep Marked"
         confirmLabel="Yes, Cancel Absence"
         destructive

@@ -5,7 +5,15 @@ import AppButton from './AppButton';
 import IconTile from './IconTile';
 import { colors, radius } from '../theme';
 
-export default function EmptyState({ icon, iconBg, title, message, actionTitle, onAction, style }) {
+export default function EmptyState({
+  icon,
+  iconBg,
+  title,
+  message,
+  actionTitle,
+  onAction,
+  style,
+}) {
   return (
     <View style={[styles.box, style]}>
       {icon && (
@@ -23,7 +31,13 @@ export default function EmptyState({ icon, iconBg, title, message, actionTitle, 
           {message}
         </AppText>
       )}
-      {actionTitle && <AppButton title={actionTitle} onPress={onAction} style={styles.action} />}
+      {actionTitle && (
+        <AppButton
+          title={actionTitle}
+          onPress={onAction}
+          style={styles.action}
+        />
+      )}
     </View>
   );
 }

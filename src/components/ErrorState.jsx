@@ -5,14 +5,27 @@ import AppText from './AppText';
 import { useLanguage } from '../context/LanguageContext';
 import { colors, fonts } from '../theme';
 
-export default function ErrorState({ title, message, onRetry, buttonColor = colors.primaryNavy }) {
+export default function ErrorState({
+  title,
+  message,
+  onRetry,
+  buttonColor = colors.primaryNavy,
+}) {
   const { t } = useLanguage();
   return (
     <View style={styles.container}>
-      <MaterialIcons name="error-outline" size={48} color={colors.errorRedBright} />
+      <MaterialIcons
+        name="error-outline"
+        size={48}
+        color={colors.errorRedBright}
+      />
       <View style={styles.copy}>
         {title ? (
-          <AppText variant="heading2" color={colors.textPrimary} style={styles.title}>
+          <AppText
+            variant="heading2"
+            color={colors.textPrimary}
+            style={styles.title}
+          >
             {title}
           </AppText>
         ) : null}
@@ -23,7 +36,11 @@ export default function ErrorState({ title, message, onRetry, buttonColor = colo
       <Pressable
         accessibilityRole="button"
         onPress={onRetry}
-        style={({ pressed }) => [styles.button, { backgroundColor: buttonColor }, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor: buttonColor },
+          pressed && styles.pressed,
+        ]}
       >
         <MaterialIcons name="refresh" size={18} color={colors.surfaceWhite} />
         <AppText style={styles.buttonText}>{t('tryAgain')}</AppText>

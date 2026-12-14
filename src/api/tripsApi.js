@@ -16,7 +16,7 @@ function toTrip(item) {
     deboardedAt: item.deboarded_at || null,
     boardSource: item.board_source || '',
     deboardSource: item.deboard_source || '',
-    messages: (item.messages || []).map(m => ({
+    messages: (item.messages || []).map((m) => ({
       type: m.type || '',
       message: m.message || '',
       createdAt: m.created_at || null,
@@ -25,11 +25,15 @@ function toTrip(item) {
 }
 
 export async function getTripHistory(studentId) {
-  const { data } = await client.get(`/api/v1/trips/children/${studentId}/history`);
+  const { data } = await client.get(
+    `/api/v1/trips/children/${studentId}/history`
+  );
   return Array.isArray(data) ? data.map(toTrip) : [];
 }
 
 export async function getTripDetail(studentId, tripId) {
-  const { data } = await client.get(`/api/v1/trips/children/${studentId}/trips/${tripId}`);
+  const { data } = await client.get(
+    `/api/v1/trips/children/${studentId}/trips/${tripId}`
+  );
   return toTrip(data);
 }

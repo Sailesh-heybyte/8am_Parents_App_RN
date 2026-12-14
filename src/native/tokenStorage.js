@@ -3,9 +3,13 @@ import * as Keychain from 'react-native-keychain';
 const SERVICE = 'com.eightam.parent.rn.auth';
 
 export async function saveTokens({ accessToken, refreshToken }) {
-  await Keychain.setGenericPassword('auth', JSON.stringify({ accessToken, refreshToken }), {
-    service: SERVICE,
-  });
+  await Keychain.setGenericPassword(
+    'auth',
+    JSON.stringify({ accessToken, refreshToken }),
+    {
+      service: SERVICE,
+    }
+  );
 }
 
 export async function getTokens() {
@@ -21,4 +25,3 @@ export async function getTokens() {
 export async function clearTokens() {
   await Keychain.resetGenericPassword({ service: SERVICE });
 }
-

@@ -20,4 +20,3 @@ const styles = StyleSheet.create({
   card: { padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1 },
 });
-

@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, ActivityIndicator, FlatList, RefreshControl, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
@@ -34,7 +44,10 @@ export default function ComplaintsScreen({ navigation, route }) {
 
   const load = useCallback(async () => {
     try {
-      const [list, kids] = await Promise.all([getMyComplaints(), getChildren()]);
+      const [list, kids] = await Promise.all([
+        getMyComplaints(),
+        getChildren(),
+      ]);
       setComplaints(list);
       setChildren(kids);
       setError('');
@@ -61,8 +74,8 @@ export default function ComplaintsScreen({ navigation, route }) {
   }
 
   const childNames = useMemo(
-    () => Object.fromEntries(children.map(child => [child.id, child.name])),
-    [children],
+    () => Object.fromEntries(children.map((child) => [child.id, child.name])),
+    [children]
   );
 
   return (
@@ -90,12 +103,19 @@ export default function ComplaintsScreen({ navigation, route }) {
             <FlatList
               style={styles.list}
               data={complaints}
-              keyExtractor={item => item.id}
+              keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
-                <ComplaintCard complaint={item} childName={childNames[item.studentId]} />
+                <ComplaintCard
+                  complaint={item}
+                  childName={childNames[item.studentId]}
+                />
               )}
               ItemSeparatorComponent={Separator}
-              contentContainerStyle={[styles.listContent, padding, { paddingBottom: 32 + insets.bottom }]}
+              contentContainerStyle={[
+                styles.listContent,
+                padding,
+                { paddingBottom: 32 + insets.bottom },
+              ]}
               refreshControl={
                 <RefreshControl
                   refreshing={isRefreshing}
@@ -105,7 +125,13 @@ export default function ComplaintsScreen({ navigation, route }) {
               }
               ListEmptyComponent={
                 <EmptyState
-                  icon={<MaterialIcons name="feedback" size={40} color={colors.primaryNavy} />}
+                  icon={
+                    <MaterialIcons
+                      name="feedback"
+                      size={40}
+                      color={colors.primaryNavy}
+                    />
+                  }
                   iconBg={colors.primaryNavySubtle}
                   message={t('noComplaints')}
                   style={[styles.emptyState, { minHeight: height * 0.5 }]}

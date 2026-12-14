@@ -3,7 +3,14 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import AppText from './AppText';
 import { colors, radius } from '../theme';
 
-export default function AppButton({ title, onPress, loading = false, disabled = false, icon, style }) {
+export default function AppButton({
+  title,
+  onPress,
+  loading = false,
+  disabled = false,
+  icon,
+  style,
+}) {
   const isDisabled = disabled || loading;
 
   return (
@@ -49,4 +56,3 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 });
-

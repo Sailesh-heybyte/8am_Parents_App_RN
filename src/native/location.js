@@ -1,5 +1,3 @@
-// Mapbox wants [longitude, latitude]. The listener must always be removed,
-// otherwise GPS keeps running and drains the battery.
 import { PermissionsAndroid } from 'react-native';
 import Mapbox from '@rnmapbox/maps';
 
@@ -44,7 +42,12 @@ export async function getCurrentPosition(timeoutMs = 15000) {
 
     function listener(location) {
       if (!location?.coords) return;
-      if (last && location.timestamp != null && location.timestamp === last.timestamp) return;
+      if (
+        last &&
+        location.timestamp != null &&
+        location.timestamp === last.timestamp
+      )
+        return;
       stop(() => resolve(toLngLat(location)));
     }
 

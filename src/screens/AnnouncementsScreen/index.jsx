@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, ActivityIndicator, FlatList, RefreshControl, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  StyleSheet,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons/static';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
@@ -66,7 +76,7 @@ export default function AnnouncementsScreen({ navigation }) {
       ) : (
         <FlatList
           data={announcements}
-          keyExtractor={item => item.id}
+          keyExtractor={(item) => item.id}
           renderItem={({ item }) => <AnnouncementCard announcement={item} />}
           ItemSeparatorComponent={Separator}
           contentContainerStyle={[
@@ -83,7 +93,9 @@ export default function AnnouncementsScreen({ navigation }) {
           }
           ListEmptyComponent={
             <EmptyState
-              icon={<MaterialIcons name="campaign" size={40} color={colors.pink} />}
+              icon={
+                <MaterialIcons name="campaign" size={40} color={colors.pink} />
+              }
               iconBg={colors.pinkBg}
               message={t('noAnnouncements')}
               style={[styles.emptyState, { minHeight: height * 0.5 }]}

@@ -3,9 +3,16 @@ import { StyleSheet, Text } from 'react-native';
 import useTextScale from '../hooks/useTextScale';
 import { typography } from '../theme';
 
-export default function AppText({ variant = 'body', color, style, children, ...rest }) {
+export default function AppText({
+  variant = 'body',
+  color,
+  style,
+  children,
+  ...rest
+}) {
   const scale = useTextScale();
-  const flat = StyleSheet.flatten([typography[variant], color && { color }, style]) || {};
+  const flat =
+    StyleSheet.flatten([typography[variant], color && { color }, style]) || {};
   const scaled = {
     ...flat,
     fontSize: (flat.fontSize ?? 14) * scale,
