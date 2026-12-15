@@ -1,5 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  AppState,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Mapbox from '@rnmapbox/maps';
 import Svg, { Path } from 'react-native-svg';
@@ -153,6 +160,7 @@ function boardingCopy(boarding) {
 
 export default function TrackBus({ navigation, route: navRoute }) {
   const { child } = navRoute.params;
+  const isFocused = useIsFocused();
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -172,6 +180,9 @@ export default function TrackBus({ navigation, route: navRoute }) {
   const [liveFix, setLiveFix] = useState(null);
   const [boarding, setBoarding] = useState(null);
   const [status, setStatus] = useState(child.busId ? 'connecting' : 'noBus');
+  const [paused, setPaused] = useState(
+    () => AppState.currentState === 'background'
+  );
   const [now, setNow] = useState(() => Date.now());
 
   liveFixRef.current = liveFix;
@@ -200,13 +211,20 @@ export default function TrackBus({ navigation, route: navRoute }) {
   }, [child.id]);
 
   useEffect(() => {
-    if (!child.busId) return undefined;
+    const sub = AppState.addEventListener('change', (next) => {
+      setPaused(next === 'background');
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!child.busId || paused || !isFocused) return undefined;
     return connectBusTracking(child.busId, {
       onLocation: setLiveFix,
       onStatus: setStatus,
       onBoarding: (next) => setBoarding((prev) => mergeBoarding(prev, next)),
     });
-  }, [child.busId]);
+  }, [child.busId, paused, isFocused]);
 
   useEffect(() => {
     if (!liveFix?.timestamp) return undefined;
