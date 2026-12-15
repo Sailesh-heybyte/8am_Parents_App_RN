@@ -6,6 +6,7 @@ import client, {
 
 const IDLE_MS = 45000;
 const MAX_WAIT_MS = 30000;
+const NO_TRIP_MS = 30000;
 const NESTED = [
   'data',
   'location',
@@ -124,6 +125,7 @@ export function connectBusTracking(
   let attempt = 0;
   let refreshed = false;
   let stopped = false;
+  let waitingForTrip = false;
   let sawLocation = false;
   let lastTimestamp = null;
   let lastPoint = null;
@@ -141,7 +143,7 @@ export function connectBusTracking(
     closeStream?.();
     closeStream = null;
     if (stopped) return;
-    onStatus('reconnecting');
+    if (!waitingForTrip) onStatus('reconnecting');
     const wait = Math.min(2000 * 2 ** attempt, MAX_WAIT_MS);
     attempt += 1;
     retryTimer = setTimeout(connect, wait);
@@ -197,6 +199,7 @@ export function connectBusTracking(
       lastTimestamp = fix.timestamp;
     lastPoint = fix.point;
     sawLocation = true;
+    waitingForTrip = false;
     onStatus('live');
     onLocation(fix);
   }
@@ -210,7 +213,9 @@ export function connectBusTracking(
 
   async function connect() {
     if (stopped) return;
-    onStatus(sawLocation || attempt > 0 ? 'reconnecting' : 'connecting');
+    if (!waitingForTrip) {
+      onStatus(sawLocation || attempt > 0 ? 'reconnecting' : 'connecting');
+    }
     const token = await getAccessTokenForStream();
     if (stopped) return;
     closeStream = openSse(url, {
@@ -223,8 +228,13 @@ export function connectBusTracking(
       onEvent({ event, data }) {
         takeBoarding(data);
         if (event === 'no_active_trip') {
-          stop();
+          clearTimeout(idleTimer);
+          clearTimeout(retryTimer);
+          closeStream?.();
+          closeStream = null;
+          waitingForTrip = true;
           onStatus(sawLocation ? 'ended' : 'noTrip');
+          retryTimer = setTimeout(connect, NO_TRIP_MS);
           return;
         }
         if (event === 'location') takeFix(data);
