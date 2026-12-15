@@ -160,10 +160,17 @@ export function connectBusTracking(
       return;
     }
     if (status === 401) {
-      if (!refreshed && (await refreshSessionForStream())) {
-        refreshed = true;
-        connect();
-        return;
+      if (!refreshed) {
+        const outcome = await refreshSessionForStream();
+        if (outcome === 'refreshed') {
+          refreshed = true;
+          connect();
+          return;
+        }
+        if (outcome === 'unavailable') {
+          retry();
+          return;
+        }
       }
       stop();
       onStatus('signedOut');

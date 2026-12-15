@@ -35,22 +35,29 @@ client.interceptors.request.use(async (config) => {
   return config;
 });
 
+function isClientError(error) {
+  const status = error?.response?.status;
+  return status >= 400 && status < 500;
+}
+
 async function refreshAccessToken() {
   const tokens = await getTokens();
-  if (!tokens?.refreshToken) return null;
+  if (!tokens?.refreshToken) return { signOut: true };
   try {
     const { data } = await axios.post(
       `${BASE_URL}/api/v1/iam/refresh`,
       { refresh_token: tokens.refreshToken },
       { timeout: 15000 }
     );
+    if (!data?.access_token) return { keepSession: true };
     await saveTokens({
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
     });
-    return data.access_token;
-  } catch {
-    return null;
+    return { accessToken: data.access_token };
+  } catch (error) {
+    if (isClientError(error)) return { signOut: true };
+    return { keepSession: true };
   }
 }
 
@@ -85,12 +92,11 @@ client.interceptors.response.use(
     }
     original._retry = true;
 
-    const accessToken = await startRefresh();
-    if (!accessToken) {
-      return endSession(error);
-    }
+    const result = await startRefresh();
+    if (result.signOut) return endSession(error);
+    if (!result.accessToken) return Promise.reject(error);
 
-    original.headers.Authorization = `Bearer ${accessToken}`;
+    original.headers.Authorization = `Bearer ${result.accessToken}`;
     return client(original);
   }
 );
@@ -101,18 +107,19 @@ export async function getAccessTokenForStream() {
 }
 
 export async function refreshSessionForStream() {
-  let accessToken = null;
+  let result = { keepSession: true };
   try {
-    accessToken = await startRefresh();
+    result = await startRefresh();
   } catch {
-    accessToken = null;
+    result = { keepSession: true };
   }
-  if (accessToken) return true;
+  if (result.accessToken) return 'refreshed';
+  if (!result.signOut) return 'unavailable';
   try {
     await clearTokens();
   } catch {}
   onSessionExpired();
-  return false;
+  return 'signedOut';
 }
 
 export default client;
