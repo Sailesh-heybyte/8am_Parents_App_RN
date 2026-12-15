@@ -23,6 +23,7 @@ import AppMapView from '../../components/AppMapView';
 import AppText from '../../components/AppText';
 import BackButton from '../../components/BackButton';
 import EmptyState from '../../components/EmptyState';
+import ErrorState from '../../components/ErrorState';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatClock } from '../../utils/date';
 import { getErrorMessage } from '../../utils/errors';
@@ -31,6 +32,8 @@ import LiveBus from './LiveBus';
 
 const HYDERABAD = [78.4867, 17.385];
 const GOLD = '#C4A035';
+const ROUTE_RETRY_MS = 2000;
+const ROUTE_RETRY_MAX_MS = 30000;
 const FLAG =
   'M56 42V24C56 23.8448 56.0361 23.6916 56.1056 23.5528C56.175 23.4139 56.2758 23.2931 56.4 23.2C57.4386 22.4211 58.7018 22 60 22C63 22 65 24 67.333 24C68.6663 24 69.6887 23.7333 70.4 23.2C70.5486 23.0886 70.7252 23.0207 70.9102 23.004C71.0952 22.9874 71.2811 23.0225 71.4472 23.1056C71.6133 23.1886 71.753 23.3163 71.8507 23.4743C71.9483 23.6322 72 23.8143 72 24V34C72 34.1552 71.9639 34.3084 71.8944 34.4472C71.825 34.5861 71.7242 34.7069 71.6 34.8C70.5614 35.5789 69.2982 36 68 36C65 36 63 34 60 34C58.5241 34 57.1 34.544 56 35.528';
 
@@ -174,9 +177,12 @@ export default function TrackBus({ navigation, route: navRoute }) {
 
   const cameraRef = useRef(null);
   const liveFixRef = useRef(null);
+  const routeDelayRef = useRef(ROUTE_RETRY_MS);
+  const routeChildRef = useRef(child.id);
 
   const [route, setRoute] = useState(null);
   const [routeError, setRouteError] = useState('');
+  const [routeEpoch, setRouteEpoch] = useState(0);
   const [liveFix, setLiveFix] = useState(null);
   const [boarding, setBoarding] = useState(null);
   const [status, setStatus] = useState(child.busId ? 'connecting' : 'noBus');
@@ -187,12 +193,25 @@ export default function TrackBus({ navigation, route: navRoute }) {
 
   liveFixRef.current = liveFix;
 
+  function retryRoute() {
+    setRouteEpoch((epoch) => epoch + 1);
+  }
+
   useEffect(() => {
     let active = true;
+    let timer = null;
+    if (routeChildRef.current !== child.id) {
+      routeChildRef.current = child.id;
+      routeDelayRef.current = ROUTE_RETRY_MS;
+      setRoute(null);
+      setRouteError('');
+    }
     async function load() {
       try {
         const loaded = await getChildRoute(child.id);
         if (!active) return;
+        routeDelayRef.current = ROUTE_RETRY_MS;
+        setRouteError('');
         setRoute(loaded);
         const waypoints = [
           loaded.start,
@@ -201,14 +220,21 @@ export default function TrackBus({ navigation, route: navRoute }) {
         ].filter(isPlaced);
         if (!liveFixRef.current) fitToPoints(cameraRef.current, waypoints);
       } catch (e) {
-        if (active) setRouteError(getErrorMessage(e));
+        if (!active) return;
+        setRouteError(getErrorMessage(e));
+        const wait = routeDelayRef.current;
+        routeDelayRef.current = Math.min(wait * 2, ROUTE_RETRY_MAX_MS);
+        timer = setTimeout(() => {
+          if (active) setRouteEpoch((epoch) => epoch + 1);
+        }, wait);
       }
     }
     load();
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [child.id]);
+  }, [child.id, routeEpoch]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
@@ -298,11 +324,8 @@ export default function TrackBus({ navigation, route: navRoute }) {
             {child.name}
           </AppText>
           <StatusLine status={status} onBus={onBus} />
-          <AppText
-            numberOfLines={1}
-            style={[styles.routeMeta, routeError && styles.routeError]}
-          >
-            {routeError || routeLine}
+          <AppText numberOfLines={1} style={styles.routeMeta}>
+            {routeLine}
           </AppText>
         </View>
         {status === 'live' ? (
@@ -313,7 +336,13 @@ export default function TrackBus({ navigation, route: navRoute }) {
         ) : null}
       </View>
 
-      {status === 'noTrip' ? (
+      {routeError && !route ? (
+        <ErrorState
+          title={t('trackingFailedTitle')}
+          message={routeError}
+          onRetry={retryRoute}
+        />
+      ) : status === 'noTrip' ? (
         <EmptyState
           icon={<BusIcon size={40} color={colors.primaryNavy} />}
           iconBg={colors.busYellowLight}
