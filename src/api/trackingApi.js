@@ -118,7 +118,7 @@ export function connectBusTracking(
 ) {
   const url = `${
     client.defaults.baseURL
-  }/api/v1/tracking/buses/${encodeURIComponent(busId)}/events`;
+  }/tracking/buses/${encodeURIComponent(busId)}/events`;
   let closeStream = null;
   let idleTimer = null;
   let retryTimer = null;

@@ -1,15 +1,15 @@
 import axios from 'axios';
 import { clearTokens, getTokens, saveTokens } from '../native/tokenStorage';
+import { API_BASE_URL } from '../config';
 
-const BASE_URL = 'https://api.the8am.in';
 const AUTH_PATHS = [
-  '/api/v1/iam/request-otp',
-  '/api/v1/iam/verify-otp',
-  '/api/v1/iam/refresh',
+  '/iam/request-otp',
+  '/iam/verify-otp',
+  '/iam/refresh',
 ];
 
 const client = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });
@@ -45,7 +45,7 @@ async function refreshAccessToken() {
   if (!tokens?.refreshToken) return { signOut: true };
   try {
     const { data } = await axios.post(
-      `${BASE_URL}/api/v1/iam/refresh`,
+      `${API_BASE_URL}/iam/refresh`,
       { refresh_token: tokens.refreshToken },
       { timeout: 15000 }
     );

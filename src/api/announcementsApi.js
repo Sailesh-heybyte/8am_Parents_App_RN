@@ -11,6 +11,6 @@ export function toAnnouncement(item = {}) {
 }
 
 export async function getMyAnnouncements() {
-  const { data } = await client.get('/api/v1/announcements/mine');
+  const { data } = await client.get('/announcements/mine');
   return Array.isArray(data) ? data.map(toAnnouncement) : [];
 }

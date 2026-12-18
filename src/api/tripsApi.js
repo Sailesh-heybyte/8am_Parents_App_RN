@@ -26,14 +26,14 @@ function toTrip(item) {
 
 export async function getTripHistory(studentId) {
   const { data } = await client.get(
-    `/api/v1/trips/children/${studentId}/history`
+    `/trips/children/${studentId}/history`
   );
   return Array.isArray(data) ? data.map(toTrip) : [];
 }
 
 export async function getTripDetail(studentId, tripId) {
   const { data } = await client.get(
-    `/api/v1/trips/children/${studentId}/trips/${tripId}`
+    `/trips/children/${studentId}/trips/${tripId}`
   );
   return toTrip(data);
 }

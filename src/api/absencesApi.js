@@ -12,13 +12,13 @@ function toAbsence(item) {
 
 export async function getAbsences(studentId) {
   const { data } = await client.get(
-    `/api/v1/people/students/${studentId}/absences`
+    `/people/students/${studentId}/absences`
   );
   return Array.isArray(data) ? data.map(toAbsence) : [];
 }
 
 export async function markAbsent(studentId, { date, direction, reason }) {
-  await client.post(`/api/v1/people/students/${studentId}/absent`, {
+  await client.post(`/people/students/${studentId}/absent`, {
     absence_date: date,
     direction,
     ...(reason ? { reason } : {}),
@@ -26,7 +26,7 @@ export async function markAbsent(studentId, { date, direction, reason }) {
 }
 
 export async function cancelAbsence(studentId, { date, direction }) {
-  await client.delete(`/api/v1/people/students/${studentId}/absent`, {
+  await client.delete(`/people/students/${studentId}/absent`, {
     params: { absence_date: date, direction },
   });
 }

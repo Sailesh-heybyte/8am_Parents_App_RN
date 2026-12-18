@@ -20,7 +20,7 @@ function toComplaint(item) {
 }
 
 export async function getMyComplaints() {
-  const { data } = await client.get('/api/v1/complaints/mine');
+  const { data } = await client.get('/complaints/mine');
   return Array.isArray(data) ? data.map(toComplaint) : [];
 }
 
@@ -33,6 +33,6 @@ export async function createComplaint({
   const body = { subject, description };
   if (category) body.category = category;
   if (studentId) body.student_id = studentId;
-  const { data } = await client.post('/api/v1/complaints', body);
+  const { data } = await client.post('/complaints', body);
   return toComplaint(data);
 }

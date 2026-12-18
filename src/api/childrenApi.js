@@ -39,13 +39,13 @@ function toRoute(data) {
 
 export async function getChildRoute(studentId) {
   const { data } = await client.get(
-    `/api/v1/people/me/children/${studentId}/route`
+    `/people/me/children/${studentId}/route`
   );
   return toRoute(data);
 }
 
 export async function getChildren() {
-  const { data } = await client.get('/api/v1/people/me/children');
+  const { data } = await client.get('/people/me/children');
   return Array.isArray(data) ? data.map(toChild) : [];
 }
 
@@ -61,7 +61,7 @@ function toSettings(data) {
 
 export async function getNotificationSettings(studentId) {
   const { data } = await client.get(
-    `/api/v1/people/me/children/${studentId}/notification-settings`
+    `/people/me/children/${studentId}/notification-settings`
   );
   return toSettings(data);
 }
@@ -74,7 +74,7 @@ export async function updateNotificationSettings(
   if (amLeadMinutes != null) body.am_notify_lead_minutes = amLeadMinutes;
   if (pmLeadMinutes != null) body.pm_notify_lead_minutes = pmLeadMinutes;
   const { data } = await client.patch(
-    `/api/v1/people/me/children/${studentId}/notification-settings`,
+    `/people/me/children/${studentId}/notification-settings`,
     body
   );
   return data && data.am_notify_lead_minutes != null
@@ -87,7 +87,7 @@ export async function updateHomeLocation(
   { latitude, longitude, address }
 ) {
   const { data } = await client.patch(
-    `/api/v1/people/me/children/${studentId}/notification-settings`,
+    `/people/me/children/${studentId}/notification-settings`,
     {
       home_latitude: latitude,
       home_longitude: longitude,
